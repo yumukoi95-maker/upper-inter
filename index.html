@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WORLD QUEST: EXPEDITION X — Upper Intermediate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060b18;
+      --bg-surface: #0d162b;
+      --bg-card: rgba(17, 28, 52, 0.86);
+      --accent-gold: #f5b942;
+      --accent-cyan: #22d3ee;
+      --accent-coral: #fb7185;
+      --accent-emerald: #34d399;
+      --border-glow: rgba(34, 211, 238, 0.25);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      overflow-x: hidden;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    .font-heading { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Animated Starfield & Compass Grid Background */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .compass-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(34, 211, 238, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(245, 185, 66, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Glass Panels & AAA Buttons */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .aaa-btn {
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+    }
+    .aaa-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .aaa-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .aaa-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #090d16;
+      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
+      color: #04131c;
+      box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .btn-coral {
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(251, 113, 133, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      color: #032016;
+      box-shadow: 0 4px 16px rgba(52, 211, 153, 0.3), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .btn-slate {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.38s ease-in-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pulseFlame {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #f59e0b); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 14px #ef4444); }
+    }
+    .combo-flame { animation: pulseFlame 0.9s infinite ease-in-out; }
+
+    /* Flag Container & Fallback */
+    .flag-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #16223d, #0b1224);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flag-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .flag-emoji-fallback {
+      font-size: 4.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+
+    /* Word Search Grid */
+    .ws-grid-wrap {
+      position: relative;
+      touch-action: none;
+      display: inline-block;
+    }
+    .ws-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s, color 0.12s;
+      position: relative;
+      z-index: 2;
+    }
+    .ws-cell:hover { background: rgba(34, 211, 238, 0.18); }
+    .ws-cell.ws-active {
+      background: rgba(34, 211, 238, 0.45);
+      color: #fff;
+      border-color: #22d3ee;
+      transform: scale(1.06);
+    }
+    .ws-cell.ws-found {
+      background: rgba(52, 211, 153, 0.25);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    /* Particle Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.6); }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <canvas id="bg-canvas"></canvas>
+  <div class="compass-overlay"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="toast-container"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="App.goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-cyan-400 to-blue-600 p-0.5 shadow-lg shadow-cyan-500/25">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-xl">🌍</div>
+        </div>
+        <div>
+          <h1 class="font-display text-sm sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-amber-300 via-cyan-200 to-sky-400 bg-clip-text text-transparent leading-tight">
+            WORLD QUEST: EXPEDITION X
+          </h1>
+          <p class="text-[10px] sm:text-xs text-slate-400 font-medium tracking-wide">
+            Upper Intermediate • December Week 3-A Edition
+          </p>
+        </div>
+      </div>
+
+      <!-- Classroom / Solo Mode Toggle + Live Scoreboard -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-xl p-1 text-xs font-semibold">
+          <button id="btn-mode-solo" onclick="App.setPlayMode('solo')" class="px-2.5 py-1 rounded-lg transition-all">👤 Solo</button>
+          <button id="btn-mode-team" onclick="App.setPlayMode('team')" class="px-2.5 py-1 rounded-lg transition-all">⚔️ 2-Team</button>
+        </div>
+
+        <!-- Solo Stats -->
+        <div id="hud-solo" class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+          <div class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-amber-500/30 flex items-center gap-1.5">
+            <span>🏅</span>
+            <span id="hud-rank" class="font-bold text-amber-300 hidden md:inline">Explorer Cadet</span>
+            <span id="hud-score" class="font-display font-bold text-white">0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-cyan-500/30 flex items-center gap-1">
+            <span>🪙</span>
+            <span id="hud-coins" class="font-display font-bold text-cyan-300">0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-emerald-500/30 flex items-center gap-1">
+            <span>🛂</span>
+            <span id="hud-stamps" class="font-display font-bold text-emerald-300">0/195</span>
+          </div>
+        </div>
+
+        <!-- Team Battle Stats -->
+        <div id="hud-team" class="hidden flex items-center gap-2 text-xs sm:text-sm">
+          <div id="team-red-pill" onclick="App.setActiveTeam('red')" class="cursor-pointer px-3 py-1 rounded-lg bg-rose-950/80 border-2 border-rose-500 flex items-center gap-1.5 transition-all">
+            <span class="font-bold text-rose-300">🔴 RED</span>
+            <span id="team-red-score" class="font-display font-bold text-white">0</span>
+          </div>
+          <div id="team-blue-pill" onclick="App.setActiveTeam('blue')" class="cursor-pointer px-3 py-1 rounded-lg bg-sky-950/60 border border-sky-500/40 flex items-center gap-1.5 transition-all">
+            <span class="font-bold text-sky-300">🔵 BLUE</span>
+            <span id="team-blue-score" class="font-display font-bold text-white">0</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <button id="btn-mute" onclick="SFX.toggleMute()" class="aaa-btn btn-slate px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Toggle Sound">🔊</button>
+        <button id="btn-home" onclick="App.goHome()" class="aaa-btn btn-cyan px-3 py-1.5 rounded-lg text-xs font-bold hidden">🏠 Hub</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT STAGE -->
+  <main id="app-stage" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <script>
+    /*************************************************************************
+     * 1. PROCEDURAL WEB AUDIO ENGINE (SFX) & WEB SPEECH API
+     *************************************************************************/
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      toggleMute() {
+        this.muted = !this.muted;
+        document.getElementById('btn-mute').textContent = this.muted ? '🔇' : '🔊';
+        if (!this.muted) this.click();
+      },
+      playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.14, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      click() { this.playTone(540, 'triangle', 0.06, 0.08); },
+      tick() { this.playTone(880, 'sine', 0.04, 0.05); },
+      correct(streak = 1) {
+        const base = 523.25 * Math.min(1.5, 1 + (streak - 1) * 0.06);
+        this.playTone(base, 'triangle', 0.14, 0.14, 0);
+        this.playTone(base * 1.25, 'triangle', 0.18, 0.14, 0.07);
+        this.playTone(base * 1.5, 'sine', 0.24, 0.15, 0.14);
+      },
+      wrong() {
+        this.playTone(185, 'sawtooth', 0.18, 0.12, 0);
+        this.playTone(145, 'sawtooth', 0.25, 0.12, 0.12);
+      },
+      laser() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, 0.15, i * 0.1));
+      }
+    };
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported in this browser.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.94;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    /*************************************************************************
+     * 2. PARTICLE FX & BACKGROUND STARFIELD
+     *************************************************************************/
+    const FX = {
+      particles: [],
+      canvas: null,
+      ctx: null,
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      },
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+      burst(x = window.innerWidth / 2, y = window.innerHeight / 2, count = 28, colors = ['#f5b942', '#22d3ee', '#34d399', '#fb7185']) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.5;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 3 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: 0.018 + Math.random() * 0.018
+          });
+        }
+      },
+      loop() {
+        requestAnimationFrame(() => this.loop());
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.15;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+          } else {
+            this.ctx.globalAlpha = p.alpha;
+            this.ctx.fillStyle = p.color;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        }
+        this.ctx.globalAlpha = 1;
+      }
+    };
+
+    function initStarfield() {
+      const c = document.getElementById('bg-canvas');
+      const ctx = c.getContext('2d');
+      let stars = [];
+      function resize() {
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        stars = Array.from({ length: 85 }, () => ({
+          x: Math.random() * c.width,
+          y: Math.random() * c.height,
+          r: Math.random() * 1.5 + 0.3,
+          a: Math.random(),
+          da: (Math.random() - 0.5) * 0.015
+        }));
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      function draw() {
+        requestAnimationFrame(draw);
+        ctx.fillStyle = '#060b18';
+        ctx.fillRect(0, 0, c.width, c.height);
+        for (const s of stars) {
+          s.a += s.da;
+          if (s.a <= 0.1 || s.a >= 0.9) s.da *= -1;
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.a * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      draw();
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const palette = {
+        info: 'border-cyan-400/50 bg-slate-900/95 text-cyan-200',
+        success: 'border-emerald-400/60 bg-emerald-950/95 text-emerald-200',
+        warning: 'border-amber-400/60 bg-amber-950/95 text-amber-200',
+        error: 'border-rose-400/60 bg-rose-950/95 text-rose-200'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-sm font-semibold animate-pop ${palette[type] || palette.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 3. COMPLETE 195 SOVEREIGN WORLD FLAGS DATABASE
+     *************************************************************************/
+    const WORLD_COUNTRIES = [
+      {code:"af",name:"Afghanistan",capital:"Kabul",region:"Asia",tier:2},
+      {code:"al",name:"Albania",capital:"Tirana",region:"Europe",tier:2},
+      {code:"dz",name:"Algeria",capital:"Algiers",region:"Africa",tier:2},
+      {code:"ad",name:"Andorra",capital:"Andorra la Vella",region:"Europe",tier:3},
+      {code:"ao",name:"Angola",capital:"Luanda",region:"Africa",tier:2},
+      {code:"ag",name:"Antigua and Barbuda",capital:"Saint John's",region:"Americas",tier:3},
+      {code:"ar",name:"Argentina",capital:"Buenos Aires",region:"Americas",tier:1},
+      {code:"am",name:"Armenia",capital:"Yerevan",region:"Asia",tier:2},
+      {code:"au",name:"Australia",capital:"Canberra",region:"Oceania",tier:1},
+      {code:"at",name:"Austria",capital:"Vienna",region:"Europe",tier:1},
+      {code:"az",name:"Azerbaijan",capital:"Baku",region:"Asia",tier:2},
+      {code:"bs",name:"Bahamas",capital:"Nassau",region:"Americas",tier:2},
+      {code:"bh",name:"Bahrain",capital:"Manama",region:"Asia",tier:3},
+      {code:"bd",name:"Bangladesh",capital:"Dhaka",region:"Asia",tier:2},
+      {code:"bb",name:"Barbados",capital:"Bridgetown",region:"Americas",tier:3},
+      {code:"by",name:"Belarus",capital:"Minsk",region:"Europe",tier:2},
+      {code:"be",name:"Belgium",capital:"Brussels",region:"Europe",tier:1},
+      {code:"bz",name:"Belize",capital:"Belmopan",region:"Americas",tier:3},
+      {code:"bj",name:"Benin",capital:"Porto-Novo",region:"Africa",tier:3},
+      {code:"bt",name:"Bhutan",capital:"Thimphu",region:"Asia",tier:3},
+      {code:"bo",name:"Bolivia",capital:"Sucre",region:"Americas",tier:2},
+      {code:"ba",name:"Bosnia and Herzegovina",capital:"Sarajevo",region:"Europe",tier:3},
+      {code:"bw",name:"Botswana",capital:"Gaborone",region:"Africa",tier:3},
+      {code:"br",name:"Brazil",capital:"Brasilia",region:"Americas",tier:1},
+      {code:"bn",name:"Brunei",capital:"Bandar Seri Begawan",region:"Asia",tier:3},
+      {code:"bg",name:"Bulgaria",capital:"Sofia",region:"Europe",tier:2},
+      {code:"bf",name:"Burkina Faso",capital:"Ouagadougou",region:"Africa",tier:3},
+      {code:"bi",name:"Burundi",capital:"Gitega",region:"Africa",tier:3},
+      {code:"cv",name:"Cabo Verde",capital:"Praia",region:"Africa",tier:3},
+      {code:"kh",name:"Cambodia",capital:"Phnom Penh",region:"Asia",tier:2},
+      {code:"cm",name:"Cameroon",capital:"Yaounde",region:"Africa",tier:2},
+      {code:"ca",name:"Canada",capital:"Ottawa",region:"Americas",tier:1},
+      {code:"cf",name:"Central African Republic",capital:"Bangui",region:"Africa",tier:3},
+      {code:"td",name:"Chad",capital:"N'Djamena",region:"Africa",tier:3},
+      {code:"cl",name:"Chile",capital:"Santiago",region:"Americas",tier:1},
+      {code:"cn",name:"China",capital:"Beijing",region:"Asia",tier:1},
+      {code:"co",name:"Colombia",capital:"Bogota",region:"Americas",tier:1},
+      {code:"km",name:"Comoros",capital:"Moroni",region:"Africa",tier:3},
+      {code:"cg",name:"Republic of the Congo",capital:"Brazzaville",region:"Africa",tier:3},
+      {code:"cd",name:"Democratic Republic of the Congo",capital:"Kinshasa",region:"Africa",tier:3},
+      {code:"cr",name:"Costa Rica",capital:"San Jose",region:"Americas",tier:2},
+      {code:"ci",name:"Cote d'Ivoire",capital:"Yamoussoukro",region:"Africa",tier:2},
+      {code:"hr",name:"Croatia",capital:"Zagreb",region:"Europe",tier:2},
+      {code:"cu",name:"Cuba",capital:"Havana",region:"Americas",tier:1},
+      {code:"cy",name:"Cyprus",capital:"Nicosia",region:"Europe",tier:2},
+      {code:"cz",name:"Czechia",capital:"Prague",region:"Europe",tier:2},
+      {code:"dk",name:"Denmark",capital:"Copenhagen",region:"Europe",tier:1},
+      {code:"dj",name:"Djibouti",capital:"Djibouti",region:"Africa",tier:3},
+      {code:"dm",name:"Dominica",capital:"Roseau",region:"Americas",tier:3},
+      {code:"do",name:"Dominican Republic",capital:"Santo Domingo",region:"Americas",tier:2},
+      {code:"ec",name:"Ecuador",capital:"Quito",region:"Americas",tier:2},
+      {code:"eg",name:"Egypt",capital:"Cairo",region:"Africa",tier:1},
+      {code:"sv",name:"El Salvador",capital:"San Salvador",region:"Americas",tier:2},
+      {code:"gq",name:"Equatorial Guinea",capital:"Malabo",region:"Africa",tier:3},
+      {code:"er",name:"Eritrea",capital:"Asmara",region:"Africa",tier:3},
+      {code:"ee",name:"Estonia",capital:"Tallinn",region:"Europe",tier:2},
+      {code:"sz",name:"Eswatini",capital:"Mbabane",region:"Africa",tier:3},
+      {code:"et",name:"Ethiopia",capital:"Addis Ababa",region:"Africa",tier:2},
+      {code:"fj",name:"Fiji",capital:"Suva",region:"Oceania",tier:2},
+      {code:"fi",name:"Finland",capital:"Helsinki",region:"Europe",tier:1},
+      {code:"fr",name:"France",capital:"Paris",region:"Europe",tier:1},
+      {code:"ga",name:"Gabon",capital:"Libreville",region:"Africa",tier:3},
+      {code:"gm",name:"Gambia",capital:"Banjul",region:"Africa",tier:3},
+      {code:"ge",name:"Georgia",capital:"Tbilisi",region:"Asia",tier:2},
+      {code:"de",name:"Germany",capital:"Berlin",region:"Europe",tier:1},
+      {code:"gh",name:"Ghana",capital:"Accra",region:"Africa",tier:2},
+      {code:"gr",name:"Greece",capital:"Athens",region:"Europe",tier:1},
+      {code:"gd",name:"Grenada",capital:"Saint George's",region:"Americas",tier:3},
+      {code:"gt",name:"Guatemala",capital:"Guatemala City",region:"Americas",tier:2},
+      {code:"gn",name:"Guinea",capital:"Conakry",region:"Africa",tier:3},
+      {code:"gw",name:"Guinea-Bissau",capital:"Bissau",region:"Africa",tier:3},
+      {code:"gy",name:"Guyana",capital:"Georgetown",region:"Americas",tier:3},
+      {code:"ht",name:"Haiti",capital:"Port-au-Prince",region:"Americas",tier:2},
+      {code:"hn",name:"Honduras",capital:"Tegucigalpa",region:"Americas",tier:2},
+      {code:"hu",name:"Hungary",capital:"Budapest",region:"Europe",tier:2},
+      {code:"is",name:"Iceland",capital:"Reykjavik",region:"Europe",tier:1},
+      {code:"in",name:"India",capital:"New Delhi",region:"Asia",tier:1},
+      {code:"id",name:"Indonesia",capital:"Jakarta",region:"Asia",tier:1},
+      {code:"ir",name:"Iran",capital:"Tehran",region:"Asia",tier:2},
+      {code:"iq",name:"Iraq",capital:"Baghdad",region:"Asia",tier:2},
+      {code:"ie",name:"Ireland",capital:"Dublin",region:"Europe",tier:1},
+      {code:"il",name:"Israel",capital:"Jerusalem",region:"Asia",tier:2},
+      {code:"it",name:"Italy",capital:"Rome",region:"Europe",tier:1},
+      {code:"jm",name:"Jamaica",capital:"Kingston",region:"Americas",tier:1},
+      {code:"jp",name:"Japan",capital:"Tokyo",region:"Asia",tier:1},
+      {code:"jo",name:"Jordan",capital:"Amman",region:"Asia",tier:2},
+      {code:"kz",name:"Kazakhstan",capital:"Astana",region:"Asia",tier:2},
+      {code:"ke",name:"Kenya",capital:"Nairobi",region:"Africa",tier:1},
+      {code:"ki",name:"Kiribati",capital:"Tarawa",region:"Oceania",tier:3},
+      {code:"kp",name:"North Korea",capital:"Pyongyang",region:"Asia",tier:2},
+      {code:"kr",name:"South Korea",capital:"Seoul",region:"Asia",tier:1},
+      {code:"kw",name:"Kuwait",capital:"Kuwait City",region:"Asia",tier:2},
+      {code:"kg",name:"Kyrgyzstan",capital:"Bishkek",region:"Asia",tier:3},
+      {code:"la",name:"Laos",capital:"Vientiane",region:"Asia",tier:2},
+      {code:"lv",name:"Latvia",capital:"Riga",region:"Europe",tier:2},
+      {code:"lb",name:"Lebanon",capital:"Beirut",region:"Asia",tier:2},
+      {code:"ls",name:"Lesotho",capital:"Maseru",region:"Africa",tier:3},
+      {code:"lr",name:"Liberia",capital:"Monrovia",region:"Africa",tier:3},
+      {code:"ly",name:"Libya",capital:"Tripoli",region:"Africa",tier:2},
+      {code:"li",name:"Liechtenstein",capital:"Vaduz",region:"Europe",tier:3},
+      {code:"lt",name:"Lithuania",capital:"Vilnius",region:"Europe",tier:2},
+      {code:"lu",name:"Luxembourg",capital:"Luxembourg",region:"Europe",tier:2},
+      {code:"mg",name:"Madagascar",capital:"Antananarivo",region:"Africa",tier:2},
+      {code:"mw",name:"Malawi",capital:"Lilongwe",region:"Africa",tier:3},
+      {code:"my",name:"Malaysia",capital:"Kuala Lumpur",region:"Asia",tier:1},
+      {code:"mv",name:"Maldives",capital:"Male",region:"Asia",tier:2},
+      {code:"ml",name:"Mali",capital:"Bamako",region:"Africa",tier:3},
+      {code:"mt",name:"Malta",capital:"Valletta",region:"Europe",tier:2},
+      {code:"mh",name:"Marshall Islands",capital:"Majuro",region:"Oceania",tier:3},
+      {code:"mr",name:"Mauritania",capital:"Nouakchott",region:"Africa",tier:3},
+      {code:"mu",name:"Mauritius",capital:"Port Louis",region:"Africa",tier:3},
+      {code:"mx",name:"Mexico",capital:"Mexico City",region:"Americas",tier:1},
+      {code:"fm",name:"Micronesia",capital:"Palikir",region:"Oceania",tier:3},
+      {code:"md",name:"Moldova",capital:"Chisinau",region:"Europe",tier:3},
+      {code:"mc",name:"Monaco",capital:"Monaco",region:"Europe",tier:2},
+      {code:"mn",name:"Mongolia",capital:"Ulaanbaatar",region:"Asia",tier:2},
+      {code:"me",name:"Montenegro",capital:"Podgorica",region:"Europe",tier:3},
+      {code:"ma",name:"Morocco",capital:"Rabat",region:"Africa",tier:1},
+      {code:"mz",name:"Mozambique",capital:"Maputo",region:"Africa",tier:3},
+      {code:"mm",name:"Myanmar",capital:"Naypyidaw",region:"Asia",tier:2},
+      {code:"na",name:"Namibia",capital:"Windhoek",region:"Africa",tier:3},
+      {code:"nr",name:"Nauru",capital:"Yaren",region:"Oceania",tier:3},
+      {code:"np",name:"Nepal",capital:"Kathmandu",region:"Asia",tier:1},
+      {code:"nl",name:"Netherlands",capital:"Amsterdam",region:"Europe",tier:1},
+      {code:"nz",name:"New Zealand",capital:"Wellington",region:"Oceania",tier:1},
+      {code:"ni",name:"Nicaragua",capital:"Managua",region:"Americas",tier:2},
+      {code:"ne",name:"Niger",capital:"Niamey",region:"Africa",tier:3},
+      {code:"ng",name:"Nigeria",capital:"Abuja",region:"Africa",tier:1},
+      {code:"mk",name:"North Macedonia",capital:"Skopje",region:"Europe",tier:3},
+      {code:"no",name:"Norway",capital:"Oslo",region:"Europe",tier:1},
+      {code:"om",name:"Oman",capital:"Muscat",region:"Asia",tier:2},
+      {code:"pk",name:"Pakistan",capital:"Islamabad",region:"Asia",tier:1},
+      {code:"pw",name:"Palau",capital:"Ngerulmud",region:"Oceania",tier:3},
+      {code:"ps",name:"Palestine",capital:"Ramallah",region:"Asia",tier:2},
+      {code:"pa",name:"Panama",capital:"Panama City",region:"Americas",tier:2},
+      {code:"pg",name:"Papua New Guinea",capital:"Port Moresby",region:"Oceania",tier:3},
+      {code:"py",name:"Paraguay",capital:"Asuncion",region:"Americas",tier:2},
+      {code:"pe",name:"Peru",capital:"Lima",region:"Americas",tier:1},
+      {code:"ph",name:"Philippines",capital:"Manila",region:"Asia",tier:1},
+      {code:"pl",name:"Poland",capital:"Warsaw",region:"Europe",tier:1},
+      {code:"pt",name:"Portugal",capital:"Lisbon",region:"Europe",tier:1},
+      {code:"qa",name:"Qatar",capital:"Doha",region:"Asia",tier:2},
+      {code:"ro",name:"Romania",capital:"Bucharest",region:"Europe",tier:2},
+      {code:"ru",name:"Russia",capital:"Moscow",region:"Europe",tier:1},
+      {code:"rw",name:"Rwanda",capital:"Kigali",region:"Africa",tier:3},
+      {code:"kn",name:"Saint Kitts and Nevis",capital:"Basseterre",region:"Americas",tier:3},
+      {code:"lc",name:"Saint Lucia",capital:"Castries",region:"Americas",tier:3},
+      {code:"vc",name:"Saint Vincent and the Grenadines",capital:"Kingstown",region:"Americas",tier:3},
+      {code:"ws",name:"Samoa",capital:"Apia",region:"Oceania",tier:3},
+      {code:"sm",name:"San Marino",capital:"San Marino",region:"Europe",tier:3},
+      {code:"st",name:"Sao Tome and Principe",capital:"Sao Tome",region:"Africa",tier:3},
+      {code:"sa",name:"Saudi Arabia",capital:"Riyadh",region:"Asia",tier:1},
+      {code:"sn",name:"Senegal",capital:"Dakar",region:"Africa",tier:2},
+      {code:"rs",name:"Serbia",capital:"Belgrade",region:"Europe",tier:2},
+      {code:"sc",name:"Seychelles",capital:"Victoria",region:"Africa",tier:3},
+      {code:"sl",name:"Sierra Leone",capital:"Freetown",region:"Africa",tier:3},
+      {code:"sg",name:"Singapore",capital:"Singapore",region:"Asia",tier:1},
+      {code:"sk",name:"Slovakia",capital:"Bratislava",region:"Europe",tier:2},
+      {code:"si",name:"Slovenia",capital:"Ljubljana",region:"Europe",tier:2},
+      {code:"sb",name:"Solomon Islands",capital:"Honiara",region:"Oceania",tier:3},
+      {code:"so",name:"Somalia",capital:"Mogadishu",region:"Africa",tier:2},
+      {code:"za",name:"South Africa",capital:"Pretoria",region:"Africa",tier:1},
+      {code:"ss",name:"South Sudan",capital:"Juba",region:"Africa",tier:3},
+      {code:"es",name:"Spain",capital:"Madrid",region:"Europe",tier:1},
+      {code:"lk",name:"Sri Lanka",capital:"Sri Jayawardenepura Kotte",region:"Asia",tier:2},
+      {code:"sd",name:"Sudan",capital:"Khartoum",region:"Africa",tier:2},
+      {code:"sr",name:"Suriname",capital:"Paramaribo",region:"Americas",tier:3},
+      {code:"se",name:"Sweden",capital:"Stockholm",region:"Europe",tier:1},
+      {code:"ch",name:"Switzerland",capital:"Bern",region:"Europe",tier:1},
+      {code:"sy",name:"Syria",capital:"Damascus",region:"Asia",tier:2},
+      {code:"tj",name:"Tajikistan",capital:"Dushanbe",region:"Asia",tier:3},
+      {code:"tz",name:"Tanzania",capital:"Dodoma",region:"Africa",tier:2},
+      {code:"th",name:"Thailand",capital:"Bangkok",region:"Asia",tier:1},
+      {code:"tl",name:"Timor-Leste",capital:"Dili",region:"Asia",tier:3},
+      {code:"tg",name:"Togo",capital:"Lome",region:"Africa",tier:3},
+      {code:"to",name:"Tonga",capital:"Nuku'alofa",region:"Oceania",tier:3},
+      {code:"tt",name:"Trinidad and Tobago",capital:"Port of Spain",region:"Americas",tier:3},
+      {code:"tn",name:"Tunisia",capital:"Tunis",region:"Africa",tier:2},
+      {code:"tr",name:"Turkey",capital:"Ankara",region:"Asia",tier:1},
+      {code:"tm",name:"Turkmenistan",capital:"Ashgabat",region:"Asia",tier:3},
+      {code:"tv",name:"Tuvalu",capital:"Funafuti",region:"Oceania",tier:3},
+      {code:"ug",name:"Uganda",capital:"Kampala",region:"Africa",tier:2},
+      {code:"ua",name:"Ukraine",capital:"Kyiv",region:"Europe",tier:1},
+      {code:"ae",name:"United Arab Emirates",capital:"Abu Dhabi",region:"Asia",tier:1},
+      {code:"gb",name:"United Kingdom",capital:"London",region:"Europe",tier:1},
+      {code:"us",name:"United States",capital:"Washington, D.C.",region:"Americas",tier:1},
+      {code:"uy",name:"Uruguay",capital:"Montevideo",region:"Americas",tier:2},
+      {code:"uz",name:"Uzbekistan",capital:"Tashkent",region:"Asia",tier:2},
+      {code:"vu",name:"Vanuatu",capital:"Port Vila",region:"Oceania",tier:3},
+      {code:"va",name:"Vatican City",capital:"Vatican City",region:"Europe",tier:3},
+      {code:"ve",name:"Venezuela",capital:"Caracas",region:"Americas",tier:2},
+      {code:"vn",name:"Vietnam",capital:"Hanoi",region:"Asia",tier:1},
+      {code:"ye",name:"Yemen",capital:"Sana'a",region:"Asia",tier:2},
+      {code:"zm",name:"Zambia",capital:"Lusaka",region:"Africa",tier:2},
+      {code:"zw",name:"Zimbabwe",capital:"Harare",region:"Africa",tier:2}
+    ];
+
+    const CORE_FLAG_CODES = ['mx', 'fr', 'th', 'br', 'no', 'es', 'ca', 'us'];
+
+    const LOOKALIKE_GROUPS = [
+      ['no', 'is', 'dk', 'se', 'fi'],
+      ['mx', 'it', 'ie', 'ci'],
+      ['th', 'cr', 'nl', 'lu'],
+      ['td', 'ro', 'ad', 'md'],
+      ['mc', 'id', 'pl', 'sg'],
+      ['ml', 'gn', 'sn', 'cm'],
+      ['au', 'nz', 'fj', 'tv'],
+      ['si', 'sk', 'ru', 'rs'],
+      ['co', 'ec', 've', 'am'],
+      ['eg', 'iq', 'sy', 'ye'],
+      ['in', 'ne', 'ie', 'ci'],
+      ['jp', 'bd', 'pw', 'kr']
+    ];
+
+    function codeToFlagEmoji(code) {
+      return code.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+    }
+
+    function renderFlagHTML(code, className = 'w-44 h-28') {
+      const emoji = codeToFlagEmoji(code);
+      return `
+        <div class="flag-frame ${className}">
+          <img src="https://flagcdn.com/w320/${code}.png" alt="Flag" loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="flag-emoji-fallback hidden items-center justify-center w-full h-full">${emoji}</div>
+        </div>
+      `;
+    }
+
+    function getCountryByCode(code) {
+      return WORLD_COUNTRIES.find(c => c.code === code) || WORLD_COUNTRIES[0];
+    }
+
+    /*************************************************************************
+     * 4. EDUCATIONAL CONTENT DATABASES (WORKSHEETS 1 & 2 + EXPANSIONS)
+     *************************************************************************/
+    const LANDMARKS_DB = [
+      { code: 'ca', country: 'Canada', landmark: 'Niagara Falls', icon: '🌊', distractors: ['wants', 'going', 'for', 'at'] },
+      { code: 'mx', country: 'Mexico', landmark: 'Chichen Itza', icon: '🏛️', distractors: ['wants', 'so', 'in', 'seeing'] },
+      { code: 'fr', country: 'France', landmark: 'the Eiffel Tower', icon: '🗼', distractors: ['going', 'wants', 'but', 'on'] },
+      { code: 'th', country: 'Thailand', landmark: 'the Grand Palace', icon: '🏯', distractors: ['for', 'wants', 'saw', 'at'] },
+      { code: 'br', country: 'Brazil', landmark: 'the Amazon Rainforest', icon: '🌴', distractors: ['so', 'going', 'wants', 'by'] },
+      { code: 'no', country: 'Norway', landmark: 'the Northern Lights', icon: '🌌', distractors: ['wants', 'for', 'seeing', 'at'] },
+      { code: 'es', country: 'Spain', landmark: 'La Sagrada Familia', icon: '⛪', distractors: ['so', 'wants', 'going', 'in'] },
+      { code: 'us', country: 'the United States', landmark: 'the Grand Canyon', icon: '🏜️', distractors: ['for', 'wants', 'at', 'saw'] },
+      { code: 'jp', country: 'Japan', landmark: 'Mount Fuji', icon: '🗻', distractors: ['wants', 'going', 'so', 'for'] },
+      { code: 'eg', country: 'Egypt', landmark: 'the Great Pyramids', icon: '🔺', distractors: ['wants', 'at', 'seeing', 'but'] },
+      { code: 'pe', country: 'Peru', landmark: 'Machu Picchu', icon: '⛰️', distractors: ['for', 'wants', 'going', 'so'] },
+      { code: 'au', country: 'Australia', landmark: 'the Sydney Opera House', icon: '🎭', distractors: ['wants', 'at', 'for', 'saw'] },
+      { code: 'it', country: 'Italy', landmark: 'the Colosseum', icon: '🏟️', distractors: ['so', 'wants', 'going', 'in'] },
+      { code: 'in', country: 'India', landmark: 'the Taj Mahal', icon: '🕌', distractors: ['wants', 'for', 'seeing', 'at'] },
+      { code: 'gr', country: 'Greece', landmark: 'the Acropolis', icon: '🏛️', distractors: ['so', 'wants', 'going', 'by'] },
+      { code: 'cn', country: 'China', landmark: 'the Great Wall', icon: '🧱', distractors: ['wants', 'for', 'at', 'saw'] },
+      { code: 'gb', country: 'the United Kingdom', landmark: 'Big Ben', icon: '🕰️', distractors: ['so', 'wants', 'going', 'in'] },
+      { code: 'kr', country: 'South Korea', landmark: 'Gyeongbokgung Palace', icon: '🏯', distractors: ['for', 'wants', 'at', 'seeing'] },
+      { code: 'nz', country: 'New Zealand', landmark: 'Milford Sound', icon: '🏞️', distractors: ['so', 'wants', 'going', 'for'] },
+      { code: 'is', country: 'Iceland', landmark: 'the Blue Lagoon', icon: '♨️', distractors: ['wants', 'at', 'saw', 'but'] },
+      { code: 'ch', country: 'Switzerland', landmark: 'the Swiss Alps', icon: '🏔️', distractors: ['for', 'wants', 'going', 'so'] },
+      { code: 'ke', country: 'Kenya', landmark: 'the Maasai Mara', icon: '🦁', distractors: ['wants', 'in', 'seeing', 'at'] },
+      { code: 'tr', country: 'Turkey', landmark: 'Cappadocia', icon: '🎈', distractors: ['so', 'wants', 'for', 'going'] },
+      { code: 'jo', country: 'Jordan', landmark: 'Petra', icon: '🪨', distractors: ['wants', 'at', 'saw', 'by'] },
+      { code: 'ae', country: 'the United Arab Emirates', landmark: 'the Burj Khalifa', icon: '🏙️', distractors: ['for', 'wants', 'going', 'so'] },
+      { code: 'sg', country: 'Singapore', landmark: 'Gardens by the Bay', icon: '🌺', distractors: ['wants', 'at', 'seeing', 'in'] },
+      { code: 'kh', country: 'Cambodia', landmark: 'Angkor Wat', icon: '🛕', distractors: ['so', 'wants', 'for', 'going'] },
+      { code: 'de', country: 'Germany', landmark: 'Neuschwanstein Castle', icon: '🏰', distractors: ['wants', 'at', 'saw', 'but'] },
+      { code: 'ar', country: 'Argentina', landmark: 'Iguazu Falls', icon: '💦', distractors: ['for', 'wants', 'going', 'so'] },
+      { code: 'za', country: 'South Africa', landmark: 'Table Mountain', icon: '⛰️', distractors: ['wants', 'in', 'seeing', 'at'] }
+    ];
+
+    const PROOFREAD_DB = [
+      {
+        words: ["I", "would", "like", "go", "to", "Norway", "because", "I", "wants", "to", "see", "the", "Northern", "Lights."],
+        bugs: { 3: { fix: "to go", options: ["to go", "going", "went"] }, 8: { fix: "want", options: ["want", "wanting", "wanted"] } }
+      },
+      {
+        words: ["I", "would", "likes", "to", "go", "to", "Canada", "because", "I", "want", "see", "Niagara", "Falls."],
+        bugs: { 2: { fix: "like", options: ["like", "liking", "liked"] }, 10: { fix: "to see", options: ["to see", "seeing", "saw"] } }
+      },
+      {
+        words: ["Which", "country", "would", "you", "liked", "to", "go", "at?"],
+        bugs: { 4: { fix: "like", options: ["like", "liking", "likes"] }, 7: { fix: "to?", options: ["to?", "in?", "for?"] } }
+      },
+      {
+        words: ["I", "would", "like", "to", "go", "to", "Mexico", "so", "I", "want", "to", "seeing", "Chichen", "Itza."],
+        bugs: { 7: { fix: "because", options: ["because", "but", "or"] }, 11: { fix: "see", options: ["see", "saw", "seen"] } }
+      },
+      {
+        words: ["I", "would", "like", "to", "going", "to", "Thailand", "because", "I", "want", "to", "visit", "the", "Grand", "Palace."],
+        bugs: { 4: { fix: "go", options: ["go", "went", "goes"] } }
+      },
+      {
+        words: ["What", "kind", "of", "vehicle", "would", "you", "like", "buying?"],
+        bugs: { 7: { fix: "to buy?", options: ["to buy?", "bought?", "buys?"] } }
+      },
+      {
+        words: ["I", "would", "like", "to", "buy", "a", "submarine", "because", "I", "wants", "to", "explore", "the", "ocean."],
+        bugs: { 9: { fix: "want", options: ["want", "wanted", "wanting"] } }
+      },
+      {
+        words: ["She", "would", "like", "to", "go", "to", "Spain", "because", "she", "want", "to", "see", "La", "Sagrada", "Familia."],
+        bugs: { 9: { fix: "wants", options: ["wants", "wanting", "to want"] } }
+      }
+    ];
+
+    const VEHICLES_DB = [
+      { id: 'sports car', name: 'sports car', icon: '🏎️', mission: 'You want to race smoothly along coastal highways in Italy at high speed.', reason: 'I want to drive super fast on the highway' },
+      { id: 'helicopter', name: 'helicopter', icon: '🚁', mission: 'You need to land directly on top of a remote mountain peak in Switzerland.', reason: 'I want to fly over mountains and land anywhere' },
+      { id: 'submarine', name: 'submarine', icon: '🚤', mission: 'You want to explore deep coral reefs and shipwrecks near Australia.', reason: 'I want to explore deep under the ocean' },
+      { id: 'camper van', name: 'camper van', icon: '🚐', mission: 'You want to road-trip across Canada to Niagara Falls and sleep under the stars.', reason: 'I want to camp and travel across the country' },
+      { id: 'electric scooter', name: 'electric scooter', icon: '🛴', mission: 'You want to zip through narrow historic streets in Spain without pollution.', reason: 'I want to ride around the city quickly' },
+      { id: 'yacht', name: 'yacht', icon: '🛥️', mission: 'You want to sail from island to island in Greece with your friends.', reason: 'I want to sail across the sunny blue sea' },
+      { id: 'motorcycle', name: 'motorcycle', icon: '🏍️', mission: 'You want to cruise down Route 66 in the United States feeling the wind.', reason: 'I want to feel the wind on long open roads' },
+      { id: 'monster truck', name: 'monster truck', icon: '🛻', mission: 'You need to drive over giant muddy boulders in the Brazilian jungle.', reason: 'I want to crush obstacles on rough trails' },
+      { id: 'seaplane', name: 'seaplane', icon: '🛩️', mission: 'You want to fly between tropical islands in Thailand and land on water.', reason: 'I want to take off and land on the water' },
+      { id: 'bullet train', name: 'bullet train', icon: '🚄', mission: 'You want to travel from Tokyo to Mount Fuji in Japan in record time.', reason: 'I want to travel across the country super fast' },
+      { id: 'snowmobile', name: 'snowmobile', icon: '🛷', mission: 'You want to cross snowy Norway to chase the Northern Lights.', reason: 'I want to glide across deep snow and ice' },
+      { id: 'hot air balloon', name: 'hot air balloon', icon: '🎈', mission: 'You want to float peacefully above the valleys of Cappadocia in Turkey.', reason: 'I want to float quietly high in the sky' }
+    ];
+
+    // Exact 13 Review Words from Worksheet 2
+    const WORKSHEET2_WORDS = [
+      { word: 'feather', icon: '🪶', clue: 'A light, soft plume that covers a bird’s body.', soundCat: 'r-ctrl' },
+      { word: 'ginger', icon: '🫚', clue: 'A spicy, fragrant root used in tea, baking, and Asian cooking.', soundCat: 'r-ctrl' },
+      { word: 'bear', icon: '🐻', clue: 'A large, heavy wild mammal with thick fur that hibernates in winter.', soundCat: 'air-ear' },
+      { word: 'deer', icon: '🦌', clue: 'A graceful forest animal; males often grow branching antlers.', soundCat: 'air-ear' },
+      { word: 'hare', icon: '🐇', clue: 'A fast wild mammal with long ears, closely related to a rabbit.', soundCat: 'air-ear' },
+      { word: 'car', icon: '🚗', clue: 'A four-wheeled road vehicle powered by an engine or battery.', soundCat: 'ar-or' },
+      { word: 'spring', icon: '🌸', clue: 'The season after winter when flowers bloom and weather warms up.', soundCat: 'blend3' },
+      { word: 'actor', icon: '🎭', clue: 'A person who performs roles in movies, television, or on stage.', soundCat: 'ar-or' },
+      { word: 'street', icon: '🛣️', clue: 'A public road in a city or town with buildings on one or both sides.', soundCat: 'blend3' },
+      { word: 'splash', icon: '💦', clue: 'The sound or spray of liquid hitting a surface suddenly.', soundCat: 'blend3' },
+      { word: 'bird', icon: '🐦', clue: 'A warm-blooded animal with wings, a beak, and feathers.', soundCat: 'r-ctrl' },
+      { word: 'hair', icon: '💇', clue: 'Fine strands that grow on top of a person’s head.', soundCat: 'air-ear' },
+      { word: 'turkey', icon: '🦃', clue: 'A large bird native to North America, famous during Thanksgiving.', soundCat: 'r-ctrl' }
+    ];
+
+    // Exact 9x9 Grid from Worksheet 2
+    const EXACT_WS2_GRID = [
+      ['f','e','a','t','h','e','r','h','r'],
+      ['g','i','n','g','e','r','u','g','t'],
+      ['s','k','b','e','a','r','b','h','u'],
+      ['p','r','d','e','e','r','i','a','r'],
+      ['l','h','a','r','e','g','r','i','k'],
+      ['a','t','c','a','r','p','d','r','e'],
+      ['s','p','s','p','r','i','n','g','y'],
+      ['h','a','c','t','o','r','t','r','h'],
+      ['f','s','t','r','e','e','t','c','r']
+    ];
+
+    const PHONICS_EXPANSION = [
+      { word: 'purple', soundCat: 'r-ctrl' },
+      { word: 'circle', soundCat: 'r-ctrl' },
+      { word: 'chair', soundCat: 'air-ear' },
+      { word: 'pear', soundCat: 'air-ear' },
+      { word: 'star', soundCat: 'ar-or' },
+      { word: 'doctor', soundCat: 'ar-or' },
+      { word: 'sprint', soundCat: 'blend3' },
+      { word: 'strong', soundCat: 'blend3' }
+    ];
+
+    const HOMOPHONE_TRAPS = [
+      { sentence: "The wild ___ sprinted across the snowy field in seconds.", answer: "hare", options: ["hare", "hair"], hint: "A fast animal like a rabbit." },
+      { sentence: "She brushed her long ___ before going on stage.", answer: "hair", options: ["hair", "hare"], hint: "Grows on your head." },
+      { sentence: "We spotted a massive grizzly ___ fishing in the river.", answer: "bear", options: ["bear", "bare"], hint: "A large furry mammal." },
+      { sentence: "Don't walk outside with ___ feet in December!", answer: "bare", options: ["bare", "bear"], hint: "Uncovered, without shoes." },
+      { sentence: "A gentle ___ walked quietly through the misty forest.", answer: "deer", options: ["deer", "dear"], hint: "A forest animal with antlers." },
+      { sentence: "My ___ friend sent me a postcard from Spain.", answer: "dear", options: ["dear", "deer"], hint: "Loved or cherished." },
+      { sentence: "I want to ___ Niagara Falls on our trip to Canada.", answer: "see", options: ["see", "sea"], hint: "To look at with your eyes." },
+      { sentence: "Our yacht sailed across the deep blue ___.", answer: "sea", options: ["sea", "see"], hint: "Large body of salt water." },
+      { sentence: "What kind of vehicle would you like to ___?", answer: "buy", options: ["buy", "by"], hint: "To purchase with money." },
+      { sentence: "Please ___ the name of each country under its flag.", answer: "write", options: ["write", "right"], hint: "To put letters on paper." },
+      { sentence: "___ passports are stamped with twenty different countries!", answer: "Their", options: ["Their", "There", "They're"], hint: "Belonging to them." },
+      { sentence: "The ___ landed smoothly at the airport in Thailand.", answer: "plane", options: ["plane", "plain"], hint: "An aircraft." },
+      { sentence: "Press the ___ pedal gently when the road is icy.", answer: "brake", options: ["brake", "break"], hint: "Stops a vehicle." },
+      { sentence: "We need two cups of ___ to bake fresh French bread.", answer: "flour", options: ["flour", "flower"], hint: "Baking powder made from grain." }
+    ];
+
+    /*************************************************************************
+     * 5. GLOBAL STATE & PERSISTENCE
+     *************************************************************************/
+    const RANKS = [
+      { min: 0, title: 'Explorer Cadet' },
+      { min: 600, title: 'Navigator' },
+      { min: 1800, title: 'Globetrotter' },
+      { min: 4000, title: 'Grand Master' },
+      { min: 8000, title: 'World Legend' }
+    ];
+
+    const App = {
+      state: {
+        score: 0,
+        coins: 0,
+        stamps: [], // array of country codes mastered
+        campaignStars: {}, // { stageNum: 1..3 }
+        playMode: 'solo', // 'solo' | 'team'
+        activeTeam: 'red', // 'red' | 'blue'
+        teamRed: 0,
+        teamBlue: 0,
+        currentView: 'hub'
+      },
+      activeTimer: null,
+
+      init() {
+        this.load();
+        initStarfield();
+        FX.init();
+        this.updateHUD();
+        this.goHome();
+      },
+
+      load() {
+        try {
+          const saved = localStorage.getItem('world_quest_exp_x_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.state.score = parsed.score || 0;
+            this.state.coins = parsed.coins || 0;
+            this.state.stamps = Array.isArray(parsed.stamps) ? parsed.stamps : [];
+            this.state.campaignStars = parsed.campaignStars || {};
+          }
+        } catch (e) {}
+      },
+
+      save() {
+        try {
+          localStorage.setItem('world_quest_exp_x_v1', JSON.stringify({
+            score: this.state.score,
+            coins: this.state.coins,
+            stamps: this.state.stamps,
+            campaignStars: this.state.campaignStars
+          }));
+        } catch (e) {}
+      },
+
+      clearTimer() {
+        if (this.activeTimer) {
+          clearInterval(this.activeTimer);
+          this.activeTimer = null;
+        }
+      },
+
+      setPlayMode(mode) {
+        SFX.click();
+        this.state.playMode = mode;
+        this.updateHUD();
+        showToast(mode === 'team' ? '⚔️ 2-Team Classroom Battle Activated!' : '👤 Solo Mission Mode Activated!', 'info');
+      },
+
+      setActiveTeam(team) {
+        SFX.click();
+        this.state.activeTeam = team;
+        this.updateHUD();
+      },
+
+      switchTurnIfTeam() {
+        if (this.state.playMode === 'team') {
+          this.state.activeTeam = this.state.activeTeam === 'red' ? 'blue' : 'red';
+          this.updateHUD();
+        }
+      },
+
+      addPoints(pts, coins = 0) {
+        if (this.state.playMode === 'team') {
+          if (this.state.activeTeam === 'red') this.state.teamRed += pts;
+          else this.state.teamBlue += pts;
+        }
+        this.state.score += pts;
+        this.state.coins += coins;
+        this.save();
+        this.updateHUD();
+      },
+
+      unlockStamp(code) {
+        if (code && !this.state.stamps.includes(code)) {
+          this.state.stamps.push(code);
+          this.save();
+          this.updateHUD();
+          const c = getCountryByCode(code);
+          showToast(`🛂 Passport Stamped: ${c.name}!`, 'success');
+        }
+      },
+
+      getRankTitle() {
+        let rank = RANKS[0].title;
+        for (const r of RANKS) {
+          if (this.state.score >= r.min) rank = r.title;
+        }
+        return rank;
+      },
+
+      updateHUD() {
+        const isTeam = this.state.playMode === 'team';
+        document.getElementById('hud-solo').classList.toggle('hidden', isTeam);
+        document.getElementById('hud-team').classList.toggle('hidden', !isTeam);
+
+        const soloBtn = document.getElementById('btn-mode-solo');
+        const teamBtn = document.getElementById('btn-mode-team');
+        soloBtn.className = `px-2.5 py-1 rounded-lg transition-all ${!isTeam ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}`;
+        teamBtn.className = `px-2.5 py-1 rounded-lg transition-all ${isTeam ? 'bg-amber-400 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}`;
+
+        document.getElementById('hud-rank').textContent = this.getRankTitle();
+        document.getElementById('hud-score').textContent = this.state.score.toLocaleString();
+        document.getElementById('hud-coins').textContent = this.state.coins.toLocaleString();
+        document.getElementById('hud-stamps').textContent = `${this.state.stamps.length}/${WORLD_COUNTRIES.length}`;
+
+        document.getElementById('team-red-score').textContent = this.state.teamRed;
+        document.getElementById('team-blue-score').textContent = this.state.teamBlue;
+
+        const redPill = document.getElementById('team-red-pill');
+        const bluePill = document.getElementById('team-blue-pill');
+        redPill.className = `cursor-pointer px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all ${this.state.activeTeam === 'red' ? 'bg-rose-600/40 border-2 border-rose-400 scale-105 shadow-lg shadow-rose-500/30' : 'bg-rose-950/50 border border-rose-500/30 opacity-70'}`;
+        bluePill.className = `cursor-pointer px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all ${this.state.activeTeam === 'blue' ? 'bg-sky-600/40 border-2 border-sky-400 scale-105 shadow-lg shadow-sky-500/30' : 'bg-sky-950/50 border border-sky-500/30 opacity-70'}`;
+
+        document.getElementById('btn-home').classList.toggle('hidden', this.state.currentView === 'hub');
+      },
+
+      goHome() {
+        this.clearTimer();
+        this.state.currentView = 'hub';
+        this.updateHUD();
+        renderHub();
+      }
+    };
+
+    /*************************************************************************
+     * 6. MAIN HUB SCREEN
+     *************************************************************************/
+    function renderHub() {
+      const stage = document.getElementById('app-stage');
+      const totalStars = Object.values(App.state.campaignStars).reduce((a, b) => a + b, 0);
+      stage.innerHTML = `
+        <div class="animate-pop space-y-5">
+          <!-- Hero Banner -->
+          <div class="glass-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden border-cyan-500/30">
+            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 relative z-10">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-2">
+                  <span>✨ UPPER INTERMEDIATE ACADEMY</span> • <span>ALL 195 WORLD FLAGS</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-black text-white tracking-wide">
+                  CHOOSE YOUR EXPEDITION MISSION
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base mt-1 max-w-2xl">
+                  Master all 195 world flags, build Upper Intermediate travel sentences, crack the exact December Week 3-A word matrix, and defeat the Final Boss!
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="CampaignMode.open()" class="aaa-btn btn-gold px-5 py-3 rounded-xl font-display font-extrabold text-sm tracking-wide flex items-center gap-2">
+                  🗺️ 10-STAGE CAMPAIGN <span class="px-2 py-0.5 bg-slate-950/25 rounded-md text-xs">⭐ ${totalStars}/30</span>
+                </button>
+                <button onclick="FlagsMode.open('atlas')" class="aaa-btn btn-slate px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-2 border-emerald-400/40 text-emerald-200">
+                  🛂 Passport Atlas (${App.state.stamps.length}/195)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Mode Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${hubCard('🚩', 'WORLD FLAGS MEGA-QUIZ', 'All 195 Sovereign Flags', 'Blitz Quiz, Spelling Vault (Worksheet A), Fog Reveal Detective, Lookalike Duel & Passport Atlas.', 'from-cyan-500/20 to-blue-600/20 border-cyan-400/30', "FlagsMode.open('menu')")}
+            ${hubCard('🏗️', 'SENTENCE ARCHITECT', '"Which country would you like to go to?"', 'Clause Builder with distractor traps, Grammar Proofreader error hunter, and Custom Travel Studio.', 'from-amber-500/20 to-orange-600/20 border-amber-400/30', "SentenceMode.open('menu')")}
+            ${hubCard('🔦', 'LASER WORD SEARCH', '5 Escalating Matrix Levels', 'Level 1 features the exact 9x9 Worksheet 2 grid! Plus Clue-Only diagonals, Countries, Landmarks & Vehicles.', 'from-emerald-500/20 to-teal-600/20 border-emerald-400/30', "WordSearchMode.open('menu')")}
+            ${hubCard('🔐', 'PHONICS & HOMOPHONES', 'Upper Intermediate Word Lab', 'Sound Vault Sorter, Homophone Traps (hare/hair, bear/bare, deer/dear), and Riddle Cipher Vault.', 'from-purple-500/20 to-fuchsia-600/20 border-purple-400/30', "PhonicsMode.open('menu')")}
+            ${hubCard('🏎️', 'VEHICLE SHOWROOM', '"What kind of vehicle would you like to buy?"', 'Match expedition scenarios to 12 awesome vehicles and master "I would like to buy a..." grammar.', 'from-rose-500/20 to-pink-600/20 border-rose-400/30', "VehicleMode.open()")}
+            ${hubCard('👑', '10-STAGE CAMPAIGN', 'Grand Expedition & Boss Battle', 'Progress through 10 mixed stages culminating in the 12-question Around the World Boss Gauntlet!', 'from-yellow-500/20 to-amber-600/20 border-yellow-400/40', "CampaignMode.open()")}
+          </div>
+        </div>
+      `;
+    }
+
+    function hubCard(icon, title, sub, desc, gradient, action) {
+      return `
+        <div onclick="SFX.click(); ${action}" class="aaa-btn glass-panel rounded-2xl p-5 bg-gradient-to-br ${gradient} flex flex-col justify-between gap-3 cursor-pointer group">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-3xl">${icon}</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-950/60 text-slate-200 group-hover:text-cyan-300 transition-colors">Play →</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white tracking-wide">${title}</h3>
+            <p class="text-xs font-semibold text-cyan-300 mt-0.5">${sub}</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${desc}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 7. MODE 1: WORLD FLAGS MEGA-QUIZ & 195 FLAG PASSPORT ATLAS
+     *************************************************************************/
+    const FlagsMode = {
+      region: 'core', // core, all, Asia, Europe, Americas, Africa, Oceania, lookalike
+      subMode: 'blitz', // blitz, spelling, fog, lookalike, atlas
+      pool: [],
+      qIndex: 0,
+      totalQ: 10,
+      score: 0,
+      streak: 0,
+      timerVal: 15,
+      used5050: false,
+      currentCountry: null,
+      spellingInput: '',
+      fogRevealed: [],
+      campaignCallback: null,
+
+      open(tab = 'menu', opts = {}) {
+        App.clearTimer();
+        App.state.currentView = 'flags';
+        App.updateHUD();
+        this.campaignCallback = opts.campaignCallback || null;
+        if (tab === 'atlas') {
+          this.renderAtlas();
+        } else if (tab === 'start') {
+          this.region = opts.region || 'core';
+          this.subMode = opts.subMode || 'blitz';
+          this.totalQ = opts.totalQ || 8;
+          this.startSession();
+        } else {
+          this.renderMenu();
+        }
+      },
+
+      renderMenu() {
+        const stage = document.getElementById('app-stage');
+        const regions = [
+          { id: 'core', label: '⭐ Lesson Core (8)' },
+          { id: 'all', label: '🌍 All 195 Flags' },
+          { id: 'Asia', label: '🏯 Asia' },
+          { id: 'Europe', label: '🏰 Europe' },
+          { id: 'Americas', label: '🗽 Americas' },
+          { id: 'Africa', label: '🦁 Africa' },
+          { id: 'Oceania', label: '🏝️ Oceania' },
+          { id: 'lookalike', label: '🔥 Expert Lookalikes' }
+        ];
+        stage.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-2xl font-black text-cyan-300">🚩 WORLD FLAGS MEGA-QUIZ</h2>
+                <p class="text-sm text-slate-300">Select a region pool and launch one of 4 challenging flag modes.</p>
+              </div>
+              <button onclick="FlagsMode.renderAtlas()" class="aaa-btn btn-emerald px-4 py-2.5 rounded-xl font-bold text-sm">
+                🛂 Open 195 Flag Passport Atlas
+              </button>
+            </div>
+
+            <!-- Region Selector -->
+            <div class="glass-panel rounded-2xl p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">1. Choose Flag Region / Difficulty Pool</p>
+              <div class="flex flex-wrap gap-2">
+                ${regions.map(r => `
+                  <button onclick="SFX.click(); FlagsMode.region='${r.id}'; FlagsMode.renderMenu();"
+                    class="aaa-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${this.region === r.id ? 'btn-cyan' : 'btn-slate'}">
+                    ${r.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 4 Sub-Modes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-cyan-500/30">
+                <div>
+                  <span class="text-2xl">⚡</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-1">BLITZ QUIZ (TIMED 4-CHOICE)</h3>
+                  <p class="text-sm text-slate-300 mt-1">Beat the 15-second clock! Build streak flames for bonus multipliers and use your 50/50 lifeline wisely.</p>
+                </div>
+                <button onclick="FlagsMode.subMode='blitz'; FlagsMode.totalQ=10; FlagsMode.startSession()" class="aaa-btn btn-cyan py-2.5 rounded-xl font-bold text-sm">Start Blitz Quiz →</button>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-amber-500/30">
+                <div>
+                  <span class="text-2xl">⌨️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-1">SPELLING VAULT (WORKSHEET A STYLE)</h3>
+                  <p class="text-sm text-slate-300 mt-1">Hard mode! See the flag + exact blank boxes (<code class="text-amber-300">_ _ _ _ _ _</code>). Type on keyboard or tap scrambled letter tiles.</p>
+                </div>
+                <button onclick="FlagsMode.subMode='spelling'; FlagsMode.totalQ=8; FlagsMode.startSession()" class="aaa-btn btn-gold py-2.5 rounded-xl font-bold text-sm">Enter Spelling Vault →</button>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-purple-500/30">
+                <div>
+                  <span class="text-2xl">🕵️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-1">FOG REVEAL DETECTIVE</h3>
+                  <p class="text-sm text-slate-300 mt-1">The flag is hidden behind a 3x3 shutter grid! Uncover as few tiles as possible before guessing to score big.</p>
+                </div>
+                <button onclick="FlagsMode.subMode='fog'; FlagsMode.totalQ=8; FlagsMode.startSession()" class="aaa-btn btn-coral py-2.5 rounded-xl font-bold text-sm">Launch Detective Mode →</button>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-rose-500/30">
+                <div>
+                  <span class="text-2xl">⚔️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-1">LOOKALIKE DUEL (BOSS CHALLENGE)</h3>
+                  <p class="text-sm text-slate-300 mt-1">Notoriously similar flags pitted head-to-head: Norway vs Iceland, Mexico vs Italy, Thailand vs Costa Rica, Chad vs Romania!</p>
+                </div>
+                <button onclick="FlagsMode.region='lookalike'; FlagsMode.subMode='lookalike'; FlagsMode.totalQ=10; FlagsMode.startSession()" class="aaa-btn btn-emerald py-2.5 rounded-xl font-bold text-sm">Start Lookalike Duel →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      getPool() {
+        if (this.region === 'core') return WORLD_COUNTRIES.filter(c => CORE_FLAG_CODES.includes(c.code));
+        if (this.region === 'all') return [...WORLD_COUNTRIES];
+        if (this.region === 'lookalike') {
+          const codes = [...new Set(LOOKALIKE_GROUPS.flat())];
+          return WORLD_COUNTRIES.filter(c => codes.includes(c.code));
+        }
+        return WORLD_COUNTRIES.filter(c => c.region === this.region);
+      },
+
+      startSession() {
+        SFX.click();
+        const raw = this.getPool();
+        this.pool = shuffle([...raw]);
+        if (this.subMode === 'spelling' && this.region === 'all') {
+          // Keep spelling manageable by prioritizing shorter names when 'all' is selected
+          this.pool = shuffle(raw.filter(c => c.name.length <= 14));
+        }
+        this.totalQ = Math.min(this.totalQ, this.pool.length);
+        this.qIndex = 0;
+        this.score = 0;
+        this.streak = 0;
+        this.used5050 = false;
+        this.nextQuestion();
+      },
+
+      nextQuestion() {
+        App.clearTimer();
+        if (this.qIndex >= this.totalQ) {
+          this.finishSession();
+          return;
+        }
+        this.currentCountry = this.pool[this.qIndex];
+        if (this.subMode === 'blitz' || this.subMode === 'lookalike') {
+          this.renderBlitz();
+        } else if (this.subMode === 'spelling') {
+          this.spellingInput = '';
+          this.renderSpelling();
+        } else if (this.subMode === 'fog') {
+          this.fogRevealed = Array(9).fill(false);
+          // Reveal 1 random tile to start
+          this.fogRevealed[Math.floor(Math.random() * 9)] = true;
+          this.renderFog();
+        }
+      },
+
+      getChoices(target, count = 4) {
+        let distractors = [];
+        if (this.subMode === 'lookalike') {
+          const grp = LOOKALIKE_GROUPS.find(g => g.includes(target.code));
+          if (grp) {
+            distractors = grp.filter(c => c !== target.code).map(getCountryByCode);
+          }
+        }
+        const others = shuffle(WORLD_COUNTRIES.filter(c => c.code !== target.code && !distractors.some(d => d.code === c.code)));
+        while (distractors.length < count - 1) distractors.push(others.pop());
+        return shuffle([target, ...distractors.slice(0, count - 1)]);
+      },
+
+      renderBlitz() {
+        const c = this.currentCountry;
+        const choices = this.getChoices(c, 4);
+        this.timerVal = 15;
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-slate-300">Question ${this.qIndex + 1} / ${this.totalQ}</span>
+              <div class="flex items-center gap-3">
+                ${this.streak >= 2 ? `<span class="combo-flame text-amber-400">🔥 ${this.streak}x Streak</span>` : ''}
+                <span id="blitz-timer" class="px-3 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 font-display text-cyan-300">⏱ 15s</span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 flex flex-col items-center gap-5">
+              <div class="flex items-center gap-3">
+                <span class="text-xs uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">${c.region}</span>
+                <button onclick="speakText('${c.name.replace(/'/g, "\\'")}')" class="aaa-btn btn-slate px-3 py-1 rounded-lg text-xs">🔊 Hint Audio</button>
+              </div>
+              ${renderFlagHTML(c.code, 'w-60 h-40 sm:w-72 sm:h-48')}
+              <div id="blitz-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                ${choices.map((ch, idx) => `
+                  <button data-code="${ch.code}" onclick="FlagsMode.answerBlitz('${ch.code}', this)"
+                    class="aaa-btn btn-slate p-3.5 rounded-xl font-heading font-bold text-base text-left flex items-center gap-3 hover:border-cyan-400/60">
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-300 flex items-center justify-center text-xs font-display">${String.fromCharCode(65 + idx)}</span>
+                    <span>${ch.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex justify-between items-center w-full pt-1">
+                <button id="btn-5050" onclick="FlagsMode.use5050()" ${this.used5050 ? 'disabled' : ''} class="aaa-btn btn-gold px-3.5 py-1.5 rounded-lg text-xs font-bold">
+                  ✂️ 50/50 Lifeline
+                </button>
+                <button onclick="FlagsMode.renderMenu()" class="text-xs text-slate-400 hover:text-white">Exit Mode</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeTimer = setInterval(() => {
+          this.timerVal--;
+          const el = document.getElementById('blitz-timer');
+          if (el) {
+            el.textContent = `⏱ ${this.timerVal}s`;
+            if (this.timerVal <= 5) {
+              el.classList.add('text-rose-400', 'border-rose-500');
+              SFX.tick();
+            }
+          }
+          if (this.timerVal <= 0) {
+            App.clearTimer();
+            this.answerBlitz('__TIMEOUT__', null);
+          }
+        }, 1000);
+      },
+
+      use5050() {
+        if (this.used5050) return;
+        SFX.click();
+        this.used5050 = true;
+        document.getElementById('btn-5050').disabled = true;
+        const btns = Array.from(document.querySelectorAll('#blitz-choices button')).filter(b => b.dataset.code !== this.currentCountry.code);
+        shuffle(btns).slice(0, 2).forEach(b => {
+          b.disabled = true;
+          b.style.opacity = '0.25';
+        });
+      },
+
+      answerBlitz(code, btnEl) {
+        App.clearTimer();
+        const correct = code === this.currentCountry.code;
+        document.querySelectorAll('#blitz-choices button').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.code === this.currentCountry.code) {
+            b.className = 'p-3.5 rounded-xl font-heading font-bold text-base text-left flex items-center gap-3 bg-emerald-600 text-white border-2 border-emerald-300';
+          }
+        });
+
+        if (correct) {
+          this.streak++;
+          const pts = 100 + this.timerVal * 5 + this.streak * 15;
+          this.score += pts;
+          App.addPoints(pts, 10);
+          App.unlockStamp(this.currentCountry.code);
+          SFX.correct(this.streak);
+          FX.burst();
+          showToast(`+${pts} pts! ${this.currentCountry.name} (Capital: ${this.currentCountry.capital})`, 'success');
+        } else {
+          this.streak = 0;
+          if (btnEl) btnEl.classList.add('bg-rose-600', 'border-rose-400', 'animate-shake');
+          SFX.wrong();
+          showToast(`It was ${this.currentCountry.name}!`, 'error');
+        }
+        App.switchTurnIfTeam();
+        this.qIndex++;
+        setTimeout(() => this.nextQuestion(), 1100);
+      },
+
+      /* --- SPELLING VAULT --- */
+      renderSpelling() {
+        const c = this.currentCountry;
+        const cleanTarget = c.name.toUpperCase();
+        const lettersOnly = cleanTarget.replace(/[^A-Z]/g, '');
+        const extra = 'AEIOURSTLNMP';
+        let tiles = lettersOnly.split('');
+        while (tiles.length < Math.min(lettersOnly.length + 4, 18)) {
+          tiles.push(extra[Math.floor(Math.random() * extra.length)]);
+        }
+        tiles = shuffle(tiles);
+
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-amber-300">⌨️ SPELLING VAULT — ${this.qIndex + 1} / ${this.totalQ}</span>
+              <span class="text-slate-300">Score: ${this.score}</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 flex flex-col items-center gap-5">
+              ${renderFlagHTML(c.code, 'w-56 h-36 sm:w-64 sm:h-42')}
+
+              <!-- Blank Letter Boxes -->
+              <div id="spell-boxes" class="flex flex-wrap justify-center gap-1.5 sm:gap-2"></div>
+
+              <!-- Hints -->
+              <div class="flex flex-wrap justify-center gap-2 text-xs">
+                <button onclick="FlagsMode.spellHint('region')" class="aaa-btn btn-slate px-3 py-1.5 rounded-lg">🌍 Continent Hint</button>
+                <button onclick="FlagsMode.spellHint('capital')" class="aaa-btn btn-slate px-3 py-1.5 rounded-lg">🏛️ Capital Hint</button>
+                <button onclick="FlagsMode.spellHint('letter')" class="aaa-btn btn-gold px-3 py-1.5 rounded-lg font-bold">💡 Reveal 1 Letter</button>
+                <button onclick="speakText('${c.name.replace(/'/g, "\\'")}')" class="aaa-btn btn-cyan px-3 py-1.5 rounded-lg font-bold">🔊 Speak</button>
+              </div>
+              <div id="spell-hint-text" class="text-xs text-cyan-300 font-semibold min-h-[18px]"></div>
+
+              <!-- Scrambled Tiles -->
+              <div id="spell-tiles" class="flex flex-wrap justify-center gap-2 max-w-xl">
+                ${tiles.map((ch, i) => `
+                  <button onclick="FlagsMode.typeSpellChar('${ch}')" class="aaa-btn btn-slate w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-display font-bold text-base sm:text-lg hover:border-amber-400">
+                    ${ch}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex gap-3 w-full max-w-md">
+                <button onclick="FlagsMode.backspaceSpell()" class="aaa-btn btn-slate flex-1 py-2.5 rounded-xl font-bold text-sm">⌫ Backspace</button>
+                <button onclick="FlagsMode.submitSpell()" class="aaa-btn btn-emerald flex-1 py-2.5 rounded-xl font-bold text-sm">✓ Submit</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Tip: You can also type directly on your keyboard and press Enter!</p>
+            </div>
+          </div>
+        `;
+        this.updateSpellBoxes();
+      },
+
+      updateSpellBoxes() {
+        const c = this.currentCountry;
+        const target = c.name.toUpperCase();
+        const boxWrap = document.getElementById('spell-boxes');
+        if (!boxWrap) return;
+        let inputIdx = 0;
+        let html = '';
+        for (let i = 0; i < target.length; i++) {
+          const ch = target[i];
+          if (ch === ' ' || ch === '-' || ch === "'") {
+            html += `<span class="w-4 flex items-center justify-center font-bold text-slate-400">${ch === ' ' ? '' : ch}</span>`;
+          } else {
+            const typed = this.spellingInput[inputIdx] || '';
+            inputIdx++;
+            html += `
+              <div class="w-8 h-10 sm:w-10 sm:h-12 rounded-lg border-2 ${typed ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-slate-600 bg-slate-900/80 text-slate-500'} flex items-center justify-center font-display font-bold text-lg sm:text-xl">
+                ${typed || '_'}
+              </div>
+            `;
+          }
+        }
+        boxWrap.innerHTML = html;
+      },
+
+      typeSpellChar(ch) {
+        if (App.state.currentView !== 'flags' || this.subMode !== 'spelling') return;
+        const maxLen = this.currentCountry.name.replace(/[^A-Za-z]/g, '').length;
+        if (this.spellingInput.length < maxLen) {
+          SFX.click();
+          this.spellingInput += ch.toUpperCase();
+          this.updateSpellBoxes();
+        }
+      },
+
+      backspaceSpell() {
+        if (this.spellingInput.length > 0) {
+          SFX.click();
+          this.spellingInput = this.spellingInput.slice(0, -1);
+          this.updateSpellBoxes();
+        }
+      },
+
+      spellHint(type) {
+        SFX.click();
+        const c = this.currentCountry;
+        const hintEl = document.getElementById('spell-hint-text');
+        if (type === 'region') hintEl.textContent = `Continent: ${c.region}`;
+        else if (type === 'capital') hintEl.textContent = `Capital City: ${c.capital}`;
+        else if (type === 'letter') {
+          const clean = c.name.toUpperCase().replace(/[^A-Z]/g, '');
+          if (this.spellingInput.length < clean.length) {
+            this.spellingInput = clean.slice(0, this.spellingInput.length + 1);
+            this.updateSpellBoxes();
+          }
+        }
+      },
+
+      submitSpell() {
+        const clean = this.currentCountry.name.toUpperCase().replace(/[^A-Z]/g, '');
+        if (this.spellingInput === clean) {
+          this.streak++;
+          const pts = 180 + this.streak * 20;
+          this.score += pts;
+          App.addPoints(pts, 15);
+          App.unlockStamp(this.currentCountry.code);
+          SFX.correct(this.streak);
+          FX.burst();
+          showToast(`Perfect Spelling! ${this.currentCountry.name} (+${pts})`, 'success');
+          App.switchTurnIfTeam();
+          this.qIndex++;
+          setTimeout(() => this.nextQuestion(), 950);
+        } else {
+          this.streak = 0;
+          SFX.wrong();
+          document.getElementById('spell-boxes').classList.add('animate-shake');
+          setTimeout(() => document.getElementById('spell-boxes')?.classList.remove('animate-shake'), 400);
+          showToast('Not quite! Check your spelling or use a hint.', 'error');
+        }
+      },
+
+      /* --- FOG REVEAL DETECTIVE --- */
+      renderFog() {
+        const c = this.currentCountry;
+        const choices = this.getChoices(c, 4);
+        const opened = this.fogRevealed.filter(Boolean).length;
+        const potentialPts = Math.max(60, 260 - (opened - 1) * 25);
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-rose-300">🕵️ FOG DETECTIVE — ${this.qIndex + 1} / ${this.totalQ}</span>
+              <span class="px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-display">Potential: +${potentialPts} pts</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 flex flex-col items-center gap-5">
+              <p class="text-xs text-slate-300">Tap shutter tiles to peek at the flag. Fewer tiles opened = bigger reward!</p>
+              <div class="relative w-64 h-44 sm:w-72 sm:h-48 rounded-xl overflow-hidden shadow-2xl border-2 border-slate-600">
+                ${renderFlagHTML(c.code, 'w-full h-full')}
+                <div class="absolute inset-0 grid grid-cols-3 grid-rows-3">
+                  ${this.fogRevealed.map((rev, idx) => `
+                    <button onclick="FlagsMode.openFogTile(${idx})"
+                      class="border border-slate-700/60 transition-all duration-300 flex items-center justify-center font-display text-xs font-bold
+                      ${rev ? 'bg-transparent pointer-events-none' : 'bg-slate-900/95 hover:bg-slate-800 text-cyan-400/70'}">
+                      ${rev ? '' : '?'}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                ${choices.map(ch => `
+                  <button onclick="FlagsMode.answerFog('${ch.code}')" class="aaa-btn btn-slate p-3.5 rounded-xl font-bold text-sm sm:text-base hover:border-cyan-400">
+                    ${ch.name}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      openFogTile(idx) {
+        if (!this.fogRevealed[idx]) {
+          SFX.click();
+          this.fogRevealed[idx] = true;
+          this.renderFog();
+        }
+      },
+
+      answerFog(code) {
+        const opened = this.fogRevealed.filter(Boolean).length;
+        const pts = Math.max(60, 260 - (opened - 1) * 25);
+        if (code === this.currentCountry.code) {
+          this.score += pts;
+          App.addPoints(pts, 12);
+          App.unlockStamp(this.currentCountry.code);
+          SFX.correct(2);
+          FX.burst();
+          showToast(`Brilliant Detective! ${this.currentCountry.name} (+${pts} pts)`, 'success');
+        } else {
+          SFX.wrong();
+          showToast(`Wrong guess! It was ${this.currentCountry.name}.`, 'error');
+        }
+        App.switchTurnIfTeam();
+        this.qIndex++;
+        setTimeout(() => this.nextQuestion(), 900);
+      },
+
+      finishSession() {
+        SFX.victory();
+        FX.burst(window.innerWidth / 2, window.innerHeight / 3, 45);
+        if (this.campaignCallback) {
+          const stars = this.score >= this.totalQ * 110 ? 3 : this.score >= this.totalQ * 65 ? 2 : 1;
+          this.campaignCallback(stars, this.score);
+          return;
+        }
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-lg mx-auto glass-panel rounded-2xl p-8 text-center space-y-4">
+            <div class="text-5xl">🏆</div>
+            <h2 class="font-display text-2xl font-black text-amber-300">MISSION COMPLETE!</h2>
+            <p class="text-slate-300">You scored <span class="font-display font-bold text-white text-xl">${this.score}</span> points in ${this.subMode.toUpperCase()} mode!</p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="FlagsMode.startSession()" class="aaa-btn btn-cyan px-5 py-2.5 rounded-xl font-bold text-sm">🔄 Play Again</button>
+              <button onclick="FlagsMode.renderMenu()" class="aaa-btn btn-slate px-5 py-2.5 rounded-xl font-bold text-sm">Mode Menu</button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* --- 195 FLAG PASSPORT ATLAS --- */
+      atlasFilter: 'All',
+      atlasSearch: '',
+      renderAtlas() {
+        const regions = ['All', 'Asia', 'Europe', 'Americas', 'Africa', 'Oceania'];
+        const filtered = WORLD_COUNTRIES.filter(c => {
+          const matchRegion = this.atlasFilter === 'All' || c.region === this.atlasFilter;
+          const matchSearch = c.name.toLowerCase().includes(this.atlasSearch.toLowerCase()) || c.capital.toLowerCase().includes(this.atlasSearch.toLowerCase());
+          return matchRegion && matchSearch;
+        });
+
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-2xl font-black text-emerald-300">🛂 WORLD PASSPORT & FLAG ATLAS (195)</h2>
+                <p class="text-xs sm:text-sm text-slate-300">Mastered Stamps: <strong class="text-emerald-300">${App.state.stamps.length} / 195</strong> • Tap any flag to hear its pronunciation!</p>
+              </div>
+              <button onclick="FlagsMode.renderMenu()" class="aaa-btn btn-cyan px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">← Back to Flag Quiz</button>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${regions.map(r => `
+                  <button onclick="FlagsMode.atlasFilter='${r}'; FlagsMode.renderAtlas();"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold ${this.atlasFilter === r ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'}">
+                    ${r}
+                  </button>
+                `).join('')}
+              </div>
+              <input type="text" value="${this.atlasSearch}" oninput="FlagsMode.atlasSearch=this.value; FlagsMode.renderAtlas();"
+                placeholder="Search country or capital..."
+                class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 w-full sm:w-64" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[62vh] overflow-y-auto pr-1">
+              ${filtered.map(c => {
+                const stamped = App.state.stamps.includes(c.code);
+                return `
+                  <div onclick="speakText('${c.name.replace(/'/g, "\\'")}')" class="aaa-btn glass-panel rounded-xl p-2.5 flex flex-col items-center text-center gap-2 relative ${stamped ? 'border-emerald-400/60 bg-emerald-950/20' : ''}">
+                    ${stamped ? '<span class="absolute top-1.5 right-1.5 text-xs bg-emerald-500 text-slate-950 font-black px-1.5 py-0.5 rounded-md">✓</span>' : ''}
+                    ${renderFlagHTML(c.code, 'w-full h-20')}
+                    <div>
+                      <div class="font-bold text-xs sm:text-sm text-white leading-tight">${c.name}</div>
+                      <div class="text-[11px] text-slate-400">${c.capital} • ${c.region}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // Keyboard support for Spelling Vault
+    window.addEventListener('keydown', (e) => {
+      if (App.state.currentView === 'flags' && FlagsMode.subMode === 'spelling') {
+        if (e.key === 'Backspace') { e.preventDefault(); FlagsMode.backspaceSpell(); }
+        else if (e.key === 'Enter') { e.preventDefault(); FlagsMode.submitSpell(); }
+        else if (/^[a-zA-Z]$/.test(e.key)) { FlagsMode.typeSpellChar(e.key); }
+      }
+    });
+
+    /*************************************************************************
+     * 8. MODE 2: SENTENCE ARCHITECT ("Which country would you like to go to?")
+     *************************************************************************/
+    const SentenceMode = {
+      subMode: 'builder',
+      qIndex: 0,
+      totalQ: 6,
+      score: 0,
+      pool: [],
+      selectedTiles: [],
+      tileBank: [],
+      proofFixes: {},
+      campaignCallback: null,
+
+      open(tab = 'menu', opts = {}) {
+        App.clearTimer();
+        App.state.currentView = 'sentence';
+        App.updateHUD();
+        this.campaignCallback = opts.campaignCallback || null;
+        if (tab === 'start') {
+          this.subMode = opts.subMode || 'builder';
+          this.totalQ = opts.totalQ || 5;
+          this.startSession();
+        } else {
+          this.renderMenu();
+        }
+      },
+
+      renderMenu() {
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div>
+              <h2 class="font-display text-2xl font-black text-amber-300">🏗️ SENTENCE ARCHITECT</h2>
+              <p class="text-sm text-slate-300">Master Worksheet 1 Section B: <span class="text-cyan-300 font-semibold">"Which country would you like to go to?"</span></p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-amber-400/30">
+                <div>
+                  <span class="text-3xl">🧩</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">CLAUSE BUILDER</h3>
+                  <p class="text-sm text-slate-300 mt-1">Assemble full Upper Intermediate sentences starting with Niagara Falls in Canada — watch out for tricky grammar distractor traps!</p>
+                </div>
+                <button onclick="SentenceMode.subMode='builder'; SentenceMode.totalQ=6; SentenceMode.startSession()" class="aaa-btn btn-gold py-2.5 rounded-xl font-bold text-sm">Launch Builder →</button>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-rose-400/30">
+                <div>
+                  <span class="text-3xl">🔎</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">GRAMMAR PROOFREADER</h3>
+                  <p class="text-sm text-slate-300 mt-1">Hunt down 1 or 2 buggy words in broken Upper Intermediate sentences and select the exact grammatical fix.</p>
+                </div>
+                <button onclick="SentenceMode.subMode='proofread'; SentenceMode.totalQ=6; SentenceMode.startSession()" class="aaa-btn btn-coral py-2.5 rounded-xl font-bold text-sm">Hunt Errors →</button>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-cyan-400/30">
+                <div>
+                  <span class="text-3xl">🎙️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">CUSTOM TRAVEL STUDIO</h3>
+                  <p class="text-sm text-slate-300 mt-1">Pick any country & landmark (or write your own reason) and practice speaking aloud with native audio!</p>
+                </div>
+                <button onclick="SentenceMode.renderStudio()" class="aaa-btn btn-cyan py-2.5 rounded-xl font-bold text-sm">Open Studio →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      startSession() {
+        SFX.click();
+        this.qIndex = 0;
+        this.score = 0;
+        if (this.subMode === 'builder') {
+          // Always put Canada / Niagara Falls first!
+          const rest = shuffle(LANDMARKS_DB.slice(1));
+          this.pool = [LANDMARKS_DB[0], ...rest].slice(0, this.totalQ);
+          this.loadBuilderQ();
+        } else {
+          this.pool = shuffle([...PROOFREAD_DB]).slice(0, this.totalQ);
+          this.loadProofreadQ();
+        }
+      },
+
+      loadBuilderQ() {
+        if (this.qIndex >= this.pool.length) { this.finishSession(); return; }
+        const item = this.pool[this.qIndex];
+        const targetTokens = ['I', 'would', 'like', 'to', 'go', 'to', item.country, 'because', 'I', 'want', 'to', 'see', item.landmark + '.'];
+        this.selectedTiles = [];
+        const traps = item.distractors.slice(0, 3);
+        this.tileBank = shuffle([...targetTokens, ...traps]).map((text, idx) => ({ id: idx, text, used: false }));
+        this.renderBuilder();
+      },
+
+      renderBuilder() {
+        const item = this.pool[this.qIndex];
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-4xl mx-auto w-full space-y-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-amber-300">🧩 CLAUSE BUILDER — ${this.qIndex + 1} / ${this.pool.length}</span>
+              <span class="text-slate-300">Score: ${this.score}</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-900/70 p-4 rounded-xl border border-cyan-500/20">
+                ${renderFlagHTML(item.code, 'w-32 h-20 shrink-0')}
+                <div class="text-center sm:text-left">
+                  <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Teacher asks:</div>
+                  <div class="font-heading text-lg sm:text-xl font-bold text-white flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                    "Which country would you like to go to?"
+                    <button onclick="speakText('Which country would you like to go to?')" class="aaa-btn btn-slate px-2 py-1 rounded-lg text-xs">🔊</button>
+                  </div>
+                  <div class="text-xs sm:text-sm text-amber-300 mt-1">Clue: ${item.icon} <strong>${item.landmark}</strong> in <strong>${item.country}</strong> (Leave out 3 trap words!)</div>
+                </div>
+              </div>
+
+              <!-- Drop Zone -->
+              <div id="builder-zone" class="min-h-[76px] p-3.5 rounded-xl bg-slate-950/80 border-2 border-dashed border-cyan-500/40 flex flex-wrap gap-2 items-center">
+                ${this.selectedTiles.length === 0
+                  ? '<span class="text-slate-500 text-sm italic">Tap word tiles below in the correct order...</span>'
+                  : this.selectedTiles.map((t, pos) => `
+                    <button onclick="SentenceMode.removeTile(${pos})" class="aaa-btn px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-100 font-semibold text-sm">
+                      ${t.text}
+                    </button>
+                  `).join('')}
+              </div>
+
+              <!-- Tile Bank -->
+              <div class="flex flex-wrap gap-2 justify-center">
+                ${this.tileBank.map(t => `
+                  <button onclick="SentenceMode.pickTile(${t.id})" ${t.used ? 'disabled' : ''}
+                    class="aaa-btn btn-slate px-3.5 py-2 rounded-xl font-semibold text-sm ${t.used ? 'opacity-25' : 'hover:border-amber-400'}">
+                    ${t.text}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex justify-between items-center pt-2">
+                <button onclick="SentenceMode.clearBuilder()" class="aaa-btn btn-slate px-4 py-2 rounded-xl text-xs font-bold">↺ Clear</button>
+                <button onclick="SentenceMode.checkBuilder()" class="aaa-btn btn-emerald px-6 py-2.5 rounded-xl font-bold text-sm">✓ Check Sentence</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      pickTile(id) {
+        const tile = this.tileBank.find(t => t.id === id);
+        if (tile && !tile.used) {
+          SFX.click();
+          tile.used = true;
+          this.selectedTiles.push(tile);
+          this.renderBuilder();
+        }
+      },
+
+      removeTile(pos) {
+        SFX.click();
+        const [removed] = this.selectedTiles.splice(pos, 1);
+        if (removed) removed.used = false;
+        this.renderBuilder();
+      },
+
+      clearBuilder() {
+        SFX.click();
+        this.selectedTiles = [];
+        this.tileBank.forEach(t => t.used = false);
+        this.renderBuilder();
+      },
+
+      checkBuilder() {
+        const item = this.pool[this.qIndex];
+        const expected = `I would like to go to ${item.country} because I want to see ${item.landmark}.`;
+        const built = this.selectedTiles.map(t => t.text).join(' ');
+        if (built === expected) {
+          const pts = 180;
+          this.score += pts;
+          App.addPoints(pts, 15);
+          App.unlockStamp(item.code);
+          SFX.correct(2);
+          FX.burst();
+          speakText(expected);
+          showToast(`Awesome Grammar! (+${pts} pts)`, 'success');
+          App.switchTurnIfTeam();
+          this.qIndex++;
+          setTimeout(() => this.loadBuilderQ(), 1400);
+        } else {
+          SFX.wrong();
+          document.getElementById('builder-zone').classList.add('animate-shake');
+          setTimeout(() => document.getElementById('builder-zone')?.classList.remove('animate-shake'), 400);
+          showToast('Check your grammar order or remove trap words!', 'error');
+        }
+      },
+
+      /* --- GRAMMAR PROOFREADER --- */
+      loadProofreadQ() {
+        if (this.qIndex >= this.pool.length) { this.finishSession(); return; }
+        this.proofFixes = {};
+        this.activeBugIdx = null;
+        this.renderProofread();
+      },
+
+      renderProofread() {
+        const q = this.pool[this.qIndex];
+        const bugKeys = Object.keys(q.bugs).map(Number);
+        const fixedCount = Object.keys(this.proofFixes).length;
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-4xl mx-auto w-full space-y-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-rose-300">🔎 GRAMMAR PROOFREADER — ${this.qIndex + 1} / ${this.pool.length}</span>
+              <span class="text-emerald-300">Bugs Fixed: ${fixedCount} / ${bugKeys.length}</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 space-y-5">
+              <p class="text-sm text-slate-300">Tap the <strong class="text-rose-300">${bugKeys.length} buggy word(s)</strong> in this sentence to repair them:</p>
+              <div class="p-5 rounded-xl bg-slate-950/80 border border-slate-700 flex flex-wrap gap-2 leading-relaxed">
+                ${q.words.map((w, idx) => {
+                  const isFixed = this.proofFixes[idx];
+                  const isSelected = this.activeBugIdx === idx;
+                  return `
+                    <button onclick="SentenceMode.tapProofWord(${idx})"
+                      class="aaa-btn px-3 py-1.5 rounded-lg text-base sm:text-lg font-semibold transition-all
+                      ${isFixed ? 'bg-emerald-600/30 border border-emerald-400 text-emerald-200' : isSelected ? 'bg-amber-500/30 border border-amber-400 text-amber-200' : 'bg-slate-800/80 hover:bg-slate-700 text-white'}">
+                      ${isFixed || w}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${this.activeBugIdx !== null ? `
+                <div class="p-4 rounded-xl bg-amber-950/40 border border-amber-400/40 flex flex-wrap items-center gap-3 animate-pop">
+                  <span class="text-xs font-bold text-amber-300">Choose the correct fix for "${q.words[this.activeBugIdx]}":</span>
+                  ${q.bugs[this.activeBugIdx].options.map(opt => `
+                    <button onclick="SentenceMode.applyProofFix(${this.activeBugIdx}, '${opt}')" class="aaa-btn btn-gold px-4 py-1.5 rounded-lg font-bold text-sm">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      tapProofWord(idx) {
+        const q = this.pool[this.qIndex];
+        if (this.proofFixes[idx]) return;
+        if (q.bugs[idx]) {
+          SFX.click();
+          this.activeBugIdx = idx;
+          this.renderProofread();
+        } else {
+          SFX.wrong();
+          showToast(`"${q.words[idx]}" is already grammatically correct!`, 'warning');
+        }
+      },
+
+      applyProofFix(idx, opt) {
+        const q = this.pool[this.qIndex];
+        if (opt === q.bugs[idx].fix) {
+          SFX.correct(1);
+          this.proofFixes[idx] = opt;
+          this.activeBugIdx = null;
+          if (Object.keys(this.proofFixes).length === Object.keys(q.bugs).length) {
+            const pts = 160;
+            this.score += pts;
+            App.addPoints(pts, 12);
+            FX.burst();
+            showToast(`Sentence Repaired! (+${pts} pts)`, 'success');
+            App.switchTurnIfTeam();
+            this.qIndex++;
+            setTimeout(() => this.loadProofreadQ(), 950);
+          }
+          this.renderProofread();
+        } else {
+          SFX.wrong();
+          showToast('Not the right fix — try another option!', 'error');
+        }
+      },
+
+      /* --- CUSTOM TRAVEL STUDIO --- */
+      renderStudio() {
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full glass-panel rounded-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-black text-cyan-300">🎙️ CUSTOM TRAVEL STUDIO</h2>
+              <button onclick="SentenceMode.renderMenu()" class="aaa-btn btn-slate px-3 py-1.5 rounded-lg text-xs">← Back</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold text-slate-400">Choose a Country:</label>
+                <select id="studio-country" onchange="SentenceMode.updateStudio()" class="w-full mt-1 p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+                  ${LANDMARKS_DB.map((l, i) => `<option value="${i}">${l.country} (${l.landmark})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-400">Or Type Custom Reason (after "because I want to..."):</label>
+                <input id="studio-custom" oninput="SentenceMode.updateStudio()" type="text" placeholder="e.g. eat authentic tacos"
+                  class="w-full mt-1 p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+              </div>
+            </div>
+            <div id="studio-preview" class="p-5 rounded-xl bg-slate-950/90 border border-cyan-500/40 text-center space-y-3"></div>
+          </div>
+        `;
+        this.updateStudio();
+      },
+
+      updateStudio() {
+        const idx = Number(document.getElementById('studio-country')?.value || 0);
+        const custom = (document.getElementById('studio-custom')?.value || '').trim();
+        const item = LANDMARKS_DB[idx];
+        const sentence = custom
+          ? `I would like to go to ${item.country} because I want to ${custom}.`
+          : `I would like to go to ${item.country} because I want to see ${item.landmark}.`;
+        document.getElementById('studio-preview').innerHTML = `
+          <div class="flex justify-center">${renderFlagHTML(item.code, 'w-36 h-24')}</div>
+          <p class="font-heading text-lg sm:text-xl font-bold text-white">"${sentence}"</p>
+          <button onclick="speakText('${sentence.replace(/'/g, "\\'")}')" class="aaa-btn btn-gold px-5 py-2.5 rounded-xl font-bold text-sm">
+            🔊 Speak Aloud
+          </button>
+        `;
+      },
+
+      finishSession() {
+        SFX.victory();
+        FX.burst();
+        if (this.campaignCallback) {
+          this.campaignCallback(3, this.score);
+          return;
+        }
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-lg mx-auto glass-panel rounded-2xl p-8 text-center space-y-4">
+            <div class="text-5xl">🏗️</div>
+            <h2 class="font-display text-2xl font-black text-amber-300">ARCHITECTURE MASTERED!</h2>
+            <p class="text-slate-300">Session Score: <strong class="text-white font-display text-xl">${this.score}</strong></p>
+            <div class="flex justify-center gap-3">
+              <button onclick="SentenceMode.startSession()" class="aaa-btn btn-gold px-5 py-2.5 rounded-xl font-bold text-sm">🔄 Play Again</button>
+              <button onclick="SentenceMode.renderMenu()" class="aaa-btn btn-slate px-5 py-2.5 rounded-xl font-bold text-sm">Menu</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /*************************************************************************
+     * 9. MODE 3: LASER WORD SEARCH MATRIX (5 ESCALATING LEVELS)
+     *************************************************************************/
+    const WordSearchMode = {
+      level: 1,
+      grid: [],
+      size: 9,
+      words: [], // { word, display, clue, found, cells: [] }
+      isDragging: false,
+      startCell: null,
+      selectedCells: [],
+      tapStartCell: null,
+      score: 0,
+      timerVal: 0,
+      campaignCallback: null,
+
+      open(tab = 'menu', opts = {}) {
+        App.clearTimer();
+        App.state.currentView = 'wordsearch';
+        App.updateHUD();
+        this.campaignCallback = opts.campaignCallback || null;
+        if (tab === 'start') {
+          this.startLevel(opts.level || 1);
+        } else {
+          this.renderMenu();
+        }
+      },
+
+      renderMenu() {
+        const levels = [
+          { lv: 1, title: 'Level 1: Exact Worksheet 2 Grid', desc: 'The exact 9x9 December Week 3-A grid with all 13 review words.', badge: '9x9 • Classic' },
+          { lv: 2, title: 'Level 2: Clue-Only Matrix (Hard!)', desc: 'Same 13 words in an 11x11 grid with diagonals & reverse — solve riddles to know what to find!', badge: '11x11 • Clues Only' },
+          { lv: 3, title: 'Level 3: World Countries Matrix', desc: 'Hunt 12 world countries hidden in all 8 directions.', badge: '12x12 • Global' },
+          { lv: 4, title: 'Level 4: Landmarks & Travel', desc: 'Find famous world landmarks & travel vocabulary.', badge: '12x12 • Explorer' },
+          { lv: 5, title: 'Level 5: Extreme Vehicles Matrix', desc: 'Timed 12x12 clue-only challenge with 10 vehicles & explorer gear!', badge: '12x12 • Timed Extreme' }
+        ];
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div>
+              <h2 class="font-display text-2xl font-black text-emerald-300">🔦 LASER WORD SEARCH MATRIX</h2>
+              <p class="text-sm text-slate-300">Drag across letters (or tap start & end cells) to fire the laser scanner!</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${levels.map(l => `
+                <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-emerald-500/30">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300">${l.badge}</span>
+                    <h3 class="font-display text-base font-bold text-white mt-2">${l.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">${l.desc}</p>
+                  </div>
+                  <button onclick="WordSearchMode.startLevel(${l.lv})" class="aaa-btn btn-emerald py-2 rounded-xl font-bold text-sm">Launch Level ${l.lv} →</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      startLevel(lv) {
+        App.clearTimer();
+        SFX.click();
+        this.level = lv;
+        this.score = 0;
+        this.isDragging = false;
+        this.startCell = null;
+        this.selectedCells = [];
+        this.tapStartCell = null;
+
+        if (lv === 1) {
+          this.size = 9;
+          this.grid = EXACT_WS2_GRID.map(r => [...r]);
+          this.words = WORKSHEET2_WORDS.map(w => ({
+            word: w.word.toUpperCase(),
+            display: `${w.icon} ${w.word}`,
+            clue: w.clue,
+            clueOnly: false,
+            found: false
+          }));
+        } else if (lv === 2) {
+          this.size = 11;
+          this.words = WORKSHEET2_WORDS.map(w => ({
+            word: w.word.toUpperCase(),
+            display: `${w.icon} ${w.word}`,
+            clue: w.clue,
+            clueOnly: true,
+            found: false
+          }));
+          this.grid = this.generateGrid(11, this.words.map(w => w.word), true);
+        } else if (lv === 3) {
+          this.size = 12;
+          const list = ['MEXICO','FRANCE','THAILAND','BRAZIL','NORWAY','SPAIN','CANADA','JAPAN','EGYPT','ITALY','GREECE','PERU'];
+          this.words = list.map(w => ({ word: w, display: `🌍 ${w}`, clue: 'World Country', clueOnly: false, found: false }));
+          this.grid = this.generateGrid(12, list, true);
+        } else if (lv === 4) {
+          this.size = 12;
+          const list = ['NIAGARA','PYRAMID','EIFFEL','CANYON','AMAZON','ALPS','FUJI','PALACE','CASTLE','PASSPORT','COMPASS','ISLAND'];
+          this.words = list.map(w => ({ word: w, display: `🧭 ${w}`, clue: 'Landmark / Travel', clueOnly: false, found: false }));
+          this.grid = this.generateGrid(12, list, true);
+        } else {
+          this.size = 12;
+          const vList = [
+            { w: 'SUBMARINE', c: 'Explores deep under the ocean' },
+            { w: 'HELICOPTER', c: 'Flies with spinning top blades' },
+            { w: 'YACHT', c: 'Luxury boat for sailing the sea' },
+            { w: 'SCOOTER', c: 'Two-wheeled city ride' },
+            { w: 'SEAPLANE', c: 'Aircraft that lands on water' },
+            { w: 'TRAIN', c: 'Fast vehicle on steel tracks' },
+            { w: 'BALLOON', c: 'Floats in the sky with hot air' },
+            { w: 'TRUCK', c: 'Heavy off-road vehicle' },
+            { w: 'CAMPER', c: 'Van you can sleep inside' },
+            { w: 'MOTORCYCLE', c: 'Fast two-wheeled road bike' }
+          ];
+          this.words = vList.map(v => ({ word: v.w, display: `🏎️ ${v.w}`, clue: v.c, clueOnly: true, found: false }));
+          this.grid = this.generateGrid(12, vList.map(v => v.w), true);
+          this.timerVal = 180;
+        }
+
+        this.renderBoard();
+
+        if (lv === 5) {
+          App.activeTimer = setInterval(() => {
+            this.timerVal--;
+            const tEl = document.getElementById('ws-timer');
+            if (tEl) tEl.textContent = `⏱ ${this.timerVal}s`;
+            if (this.timerVal <= 0) {
+              App.clearTimer();
+              showToast('Time up! Great effort on Extreme Mode!', 'warning');
+              this.renderMenu();
+            }
+          }, 1000);
+        }
+      },
+
+      generateGrid(size, wordList, allowDiagAndRev) {
+        const g = Array.from({ length: size }, () => Array(size).fill(''));
+        const dirs = allowDiagAndRev
+          ? [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]]
+          : [[0,1],[1,0]];
+
+        for (const word of wordList) {
+          let placed = false;
+          for (let attempt = 0; attempt < 250 && !placed; attempt++) {
+            const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+            const r = Math.floor(Math.random() * size);
+            const c = Math.floor(Math.random() * size);
+            const endR = r + dr * (word.length - 1);
+            const endC = c + dc * (word.length - 1);
+            if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+            let ok = true;
+            for (let i = 0; i < word.length; i++) {
+              const cell = g[r + dr * i][c + dc * i];
+              if (cell !== '' && cell !== word[i]) { ok = false; break; }
+            }
+            if (ok) {
+              for (let i = 0; i < word.length; i++) g[r + dr * i][c + dc * i] = word[i];
+              placed = true;
+            }
+          }
+        }
+        const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!g[r][c]) g[r][c] = alpha[Math.floor(Math.random() * alpha.length)];
+          }
+        }
+        return g;
+      },
+
+      renderBoard() {
+        const foundCount = this.words.filter(w => w.found).length;
+        const cellSize = this.size <= 9 ? 'w-8 h-8 sm:w-10 sm:h-10 text-sm sm:text-base' : 'w-6 h-6 sm:w-8 sm:h-8 text-xs sm:text-sm';
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-lg sm:text-xl font-black text-emerald-300">🔦 LASER MATRIX — LEVEL ${this.level}</h2>
+                <p class="text-xs text-slate-400">Found: <strong class="text-white">${foundCount} / ${this.words.length}</strong> • Drag or tap start & end letter</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${this.level === 5 ? `<span id="ws-timer" class="px-3 py-1 rounded-lg bg-rose-950 border border-rose-500 font-display text-xs text-rose-300">⏱ ${this.timerVal}s</span>` : ''}
+                <button onclick="WordSearchMode.renderMenu()" class="aaa-btn btn-slate px-3 py-1.5 rounded-lg text-xs">← Levels</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Grid -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-3 sm:p-5 flex justify-center">
+                <div id="ws-grid" class="ws-grid-wrap grid gap-1" style="grid-template-columns: repeat(${this.size}, minmax(0, 1fr));">
+                  ${this.grid.map((row, r) => row.map((ch, c) => `
+                    <div id="wsc-${r}-${c}" data-r="${r}" data-c="${c}"
+                      class="ws-cell ${cellSize}">
+                      ${ch.toUpperCase()}
+                    </div>
+                  `).join('')).join('')}
+                </div>
+              </div>
+
+              <!-- Word / Clue List -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-4 space-y-2 max-h-[540px] overflow-y-auto">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">
+                  ${this.words[0].clueOnly ? '🧩 Decode the Clues & Find in Grid:' : '🎯 Target Words to Scan:'}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                  ${this.words.map(w => `
+                    <div class="px-3 py-2 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 ${w.found ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-300 line-through' : 'bg-slate-900/70 border-slate-700/70 text-slate-200'}">
+                      <div>
+                        ${w.clueOnly && !w.found
+                          ? `<span class="text-amber-200">💡 ${w.clue}</span> <span class="text-slate-400">(${w.word.length} letters)</span>`
+                          : `<span class="font-bold">${w.display}</span>`
+                        }
+                      </div>
+                      ${w.found ? '<span class="no-underline">✅</span>' : `<button onclick="speakText('${w.word.toLowerCase()}')" class="text-cyan-400 hover:text-cyan-200" title="Listen">🔊</button>`}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        this.bindGridEvents();
+        this.reapplyFoundHighlights();
+      },
+
+      bindGridEvents() {
+        const gridEl = document.getElementById('ws-grid');
+        if (!gridEl) return;
+
+        const getCellFromPoint = (x, y) => {
+          const el = document.elementFromPoint(x, y);
+          if (el && el.classList.contains('ws-cell')) {
+            return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+          }
+          return null;
+        };
+
+        gridEl.onpointerdown = (e) => {
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+          gridEl.setPointerCapture(e.pointerId);
+          this.isDragging = true;
+          this.startCell = cell;
+          this.selectedCells = [cell];
+          this.highlightSelection();
+        };
+
+        gridEl.onpointermove = (e) => {
+          if (!this.isDragging || !this.startCell) return;
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+          this.selectedCells = this.computeLine(this.startCell, cell);
+          this.highlightSelection();
+        };
+
+        gridEl.onpointerup = (e) => {
+          if (!this.isDragging) return;
+          this.isDragging = false;
+          if (this.selectedCells.length === 1) {
+            // Tap-start-tap-end fallback support
+            if (!this.tapStartCell) {
+              this.tapStartCell = this.selectedCells[0];
+              return;
+            } else {
+              this.selectedCells = this.computeLine(this.tapStartCell, this.selectedCells[0]);
+              this.tapStartCell = null;
+            }
+          } else {
+            this.tapStartCell = null;
+          }
+          this.checkSelection();
+        };
+      },
+
+      computeLine(a, b) {
+        const dr = b.r - a.r;
+        const dc = b.c - a.c;
+        const steps = Math.max(Math.abs(dr), Math.abs(dc));
+        if (steps === 0) return [a];
+        // Must be horizontal, vertical, or exact 45-deg diagonal
+        if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [a];
+        const sr = dr === 0 ? 0 : dr / Math.abs(dr);
+        const sc = dc === 0 ? 0 : dc / Math.abs(dc);
+        const line = [];
+        for (let i = 0; i <= steps; i++) {
+          line.push({ r: a.r + sr * i, c: a.c + sc * i });
+        }
+        return line;
+      },
+
+      highlightSelection() {
+        document.querySelectorAll('.ws-cell.ws-active').forEach(el => el.classList.remove('ws-active'));
+        for (const p of this.selectedCells) {
+          document.getElementById(`wsc-${p.r}-${p.c}`)?.classList.add('ws-active');
+        }
+      },
+
+      reapplyFoundHighlights() {
+        for (const w of this.words) {
+          if (w.found && w.cells) {
+            for (const p of w.cells) {
+              document.getElementById(`wsc-${p.r}-${p.c}`)?.classList.add('ws-found');
+            }
+          }
+        }
+      },
+
+      checkSelection() {
+        const str = this.selectedCells.map(p => this.grid[p.r][p.c].toUpperCase()).join('');
+        const rev = str.split('').reverse().join('');
+        const match = this.words.find(w => !w.found && (w.word === str || w.word === rev));
+        document.querySelectorAll('.ws-cell.ws-active').forEach(el => el.classList.remove('ws-active'));
+
+        if (match) {
+          match.found = true;
+          match.cells = [...this.selectedCells];
+          const pts = this.level >= 2 ? 120 : 80;
+          this.score += pts;
+          App.addPoints(pts, 8);
+          SFX.laser();
+          FX.burst();
+          speakText(match.word.toLowerCase());
+          showToast(`Laser Lock: ${match.word}! (+${pts} pts)`, 'success');
+          App.switchTurnIfTeam();
+
+          if (this.words.every(w => w.found)) {
+            App.clearTimer();
+            SFX.victory();
+            setTimeout(() => {
+              if (this.campaignCallback) {
+                this.campaignCallback(3, this.score);
+              } else {
+                showToast(`🎉 Level ${this.level} Matrix Cleared!`, 'success');
+                this.renderMenu();
+              }
+            }, 900);
+          } else {
+            this.renderBoard();
+          }
+        }
+        this.selectedCells = [];
+      }
+    };
+
+    /*************************************************************************
+     * 10. MODE 4: PHONICS & HOMOPHONE CODEBREAKER
+     *************************************************************************/
+    const PhonicsMode = {
+      subMode: 'sorter',
+      qIndex: 0,
+      pool: [],
+      score: 0,
+      cipherWord: null,
+      cipherGuessed: [],
+      cipherLives: 6,
+      campaignCallback: null,
+
+      open(tab = 'menu', opts = {}) {
+        App.clearTimer();
+        App.state.currentView = 'phonics';
+        App.updateHUD();
+        this.campaignCallback = opts.campaignCallback || null;
+        if (tab === 'start') {
+          this.subMode = opts.subMode || 'homophone';
+          this.startSession();
+        } else {
+          this.renderMenu();
+        }
+      },
+
+      renderMenu() {
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div>
+              <h2 class="font-display text-2xl font-black text-purple-300">🔐 PHONICS & HOMOPHONE CODEBREAKER</h2>
+              <p class="text-sm text-slate-300">Upper Intermediate Word Lab based on the December Week 3-A review vocabulary.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-purple-400/30">
+                <div>
+                  <span class="text-3xl">🎛️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">SOUND VAULT SORTER</h3>
+                  <p class="text-sm text-slate-300 mt-1">Sort words into R-Controlled (-er/-ir/-ur), Air/Are/Ear, Ar/Or, and 3-Letter Blends (spr-/str-/spl-).</p>
+                </div>
+                <button onclick="PhonicsMode.subMode='sorter'; PhonicsMode.startSession()" class="aaa-btn btn-cyan py-2.5 rounded-xl font-bold text-sm">Start Sorter →</button>
+              </div>
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-rose-400/30">
+                <div>
+                  <span class="text-3xl">⚡</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">HOMOPHONE TRAPS</h3>
+                  <p class="text-sm text-slate-300 mt-1">Hard context puzzles! Choose between hare/hair, bear/bare, deer/dear, see/sea, buy/by, brake/break, and more.</p>
+                </div>
+                <button onclick="PhonicsMode.subMode='homophone'; PhonicsMode.startSession()" class="aaa-btn btn-coral py-2.5 rounded-xl font-bold text-sm">Enter Trap Lab →</button>
+              </div>
+              <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-3 border-amber-400/30">
+                <div>
+                  <span class="text-3xl">🗝️</span>
+                  <h3 class="font-display text-lg font-bold text-white mt-2">RIDDLE CIPHER VAULT</h3>
+                  <p class="text-sm text-slate-300 mt-1">Crack Upper Intermediate definitions letter-by-letter before the vault security lock triggers!</p>
+                </div>
+                <button onclick="PhonicsMode.subMode='cipher'; PhonicsMode.startSession()" class="aaa-btn btn-gold py-2.5 rounded-xl font-bold text-sm">Crack Cipher →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      startSession() {
+        SFX.click();
+        this.qIndex = 0;
+        this.score = 0;
+        if (this.subMode === 'sorter') {
+          this.pool = shuffle([...WORKSHEET2_WORDS, ...PHONICS_EXPANSION]).slice(0, 10);
+          this.renderSorter();
+        } else if (this.subMode === 'homophone') {
+          this.pool = shuffle([...HOMOPHONE_TRAPS]).slice(0, 8);
+          this.renderHomophone();
+        } else {
+          this.pool = shuffle([...WORKSHEET2_WORDS]).slice(0, 5);
+          this.loadCipher();
+        }
+      },
+
+      renderSorter() {
+        if (this.qIndex >= this.pool.length) { this.finishSession(); return; }
+        const item = this.pool[this.qIndex];
+        const cats = [
+          { id: 'r-ctrl', label: 'R-Controlled (-er / -ir / -ur)', ex: 'bird, feather, turkey' },
+          { id: 'air-ear', label: 'Air / Are / Ear Sound', ex: 'bear, hare, hair, deer' },
+          { id: 'ar-or', label: 'Ar / Or Sound', ex: 'car, actor, star' },
+          { id: 'blend3', label: '3-Letter Blends (spr-/str-/spl-)', ex: 'spring, street, splash' }
+        ];
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span class="text-purple-300">🎛️ SOUND VAULT SORTER — ${this.qIndex + 1} / ${this.pool.length}</span>
+              <span>Score: ${this.score}</span>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 text-center space-y-5">
+              <div class="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-slate-900 border-2 border-purple-400/50">
+                <span class="font-display text-2xl sm:text-3xl font-black text-white uppercase tracking-wider">${item.word}</span>
+                <button onclick="speakText('${item.word}')" class="aaa-btn btn-cyan px-3 py-1.5 rounded-lg text-sm">🔊</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${cats.map(c => `
+                  <button onclick="PhonicsMode.answerSorter('${c.id}')" class="aaa-btn btn-slate p-4 rounded-xl text-left hover:border-purple-400">
+                    <div class="font-bold text-white text-sm sm:text-base">${c.label}</div>
+                    <div class="text-xs text-slate-400 mt-0.5">e.g. ${c.ex}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      answerSorter(catId) {
+        const item = this.pool[this.qIndex];
+        if (catId === item.soundCat) {
+          this.score += 110;
+          App.addPoints(110, 8);
+          SFX.correct(1);
+          FX.burst();
+          showToast(`Sorted "${item.word}"! (+110)`, 'success');
+        } else {
+          SFX.wrong();
+          showToast(`Oops! "${item.word}" belongs in a different sound vault.`, 'error');
+        }
+        App.switchTurnIfTeam();
+        this.qIndex++;
+        setTimeout(() => this.renderSorter(), 650);
+      },
+
+      renderHomophone() {
+        if (this.qIndex >= this.pool.length) { this.finishSession(); return; }
+        const item = this.pool[this.qIndex];
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span class="text-rose-300">⚡ HOMOPHONE TRAP — ${this.qIndex + 1} / ${this.pool.length}</span>
+              <span>Score: ${this.score}</span>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 space-y-5 text-center">
+              <p class="font-heading text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                "${item.sentence.replace('___', '<span class="px-3 py-0.5 rounded-lg bg-rose-500/20 border border-rose-400 text-rose-300">_____</span>')}"
+              </p>
+              <p class="text-xs sm:text-sm text-cyan-300">💡 Clue: ${item.hint}</p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                ${item.options.map(opt => `
+                  <button onclick="PhonicsMode.answerHomophone('${opt}')" class="aaa-btn btn-gold px-7 py-3 rounded-xl font-display font-bold text-base">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      answerHomophone(opt) {
+        const item = this.pool[this.qIndex];
+        if (opt === item.answer) {
+          this.score += 130;
+          App.addPoints(130, 10);
+          SFX.correct(2);
+          FX.burst();
+          speakText(item.sentence.replace('___', item.answer));
+          showToast(`Correct! "${item.answer}" (+130)`, 'success');
+        } else {
+          SFX.wrong();
+          showToast(`Trap triggered! The correct word was "${item.answer}".`, 'error');
+        }
+        App.switchTurnIfTeam();
+        this.qIndex++;
+        setTimeout(() => this.renderHomophone(), 1100);
+      },
+
+      loadCipher() {
+        if (this.qIndex >= this.pool.length) { this.finishSession(); return; }
+        this.cipherWord = this.pool[this.qIndex];
+        this.cipherGuessed = [];
+        this.cipherLives = 6;
+        this.renderCipher();
+      },
+
+      renderCipher() {
+        const w = this.cipherWord.word.toUpperCase();
+        const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span class="text-amber-300">🗝️ RIDDLE CIPHER — ${this.qIndex + 1} / ${this.pool.length}</span>
+              <span class="text-rose-400">${'❤️'.repeat(this.cipherLives)}${'🖤'.repeat(6 - this.cipherLives)}</span>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 text-center space-y-5">
+              <p class="text-sm sm:text-base text-cyan-200 font-semibold">Riddle: "${this.cipherWord.clue}"</p>
+              <div class="flex justify-center gap-2 flex-wrap">
+                ${w.split('').map(ch => `
+                  <div class="w-10 h-12 rounded-xl border-2 ${this.cipherGuessed.includes(ch) ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200' : 'border-slate-600 bg-slate-900 text-slate-600'} flex items-center justify-center font-display text-xl font-black">
+                    ${this.cipherGuessed.includes(ch) ? ch : '_'}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap justify-center gap-1.5 max-w-xl mx-auto">
+                ${alpha.map(ch => {
+                  const used = this.cipherGuessed.includes(ch);
+                  const hit = used && w.includes(ch);
+                  return `
+                    <button onclick="PhonicsMode.guessCipher('${ch}')" ${used ? 'disabled' : ''}
+                      class="aaa-btn w-9 h-10 rounded-lg font-display font-bold text-sm ${used ? (hit ? 'bg-emerald-600 text-white' : 'bg-rose-950 text-rose-400 opacity-40') : 'btn-slate'}">
+                      ${ch}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      guessCipher(ch) {
+        const w = this.cipherWord.word.toUpperCase();
+        this.cipherGuessed.push(ch);
+        if (w.includes(ch)) {
+          SFX.click();
+          const solved = w.split('').every(c => this.cipherGuessed.includes(c));
+          if (solved) {
+            this.score += 150;
+            App.addPoints(150, 12);
+            SFX.correct(2);
+            FX.burst();
+            speakText(this.cipherWord.word);
+            showToast(`Vault Cracked: ${w}! (+150)`, 'success');
+            this.qIndex++;
+            setTimeout(() => this.loadCipher(), 900);
+            return;
+          }
+        } else {
+          this.cipherLives--;
+          SFX.wrong();
+          if (this.cipherLives <= 0) {
+            showToast(`Vault Locked! The word was ${w}.`, 'error');
+            this.qIndex++;
+            setTimeout(() => this.loadCipher(), 1000);
+            return;
+          }
+        }
+        this.renderCipher();
+      },
+
+      finishSession() {
+        SFX.victory();
+        FX.burst();
+        if (this.campaignCallback) { this.campaignCallback(3, this.score); return; }
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-lg mx-auto glass-panel rounded-2xl p-8 text-center space-y-4">
+            <div class="text-5xl">🔐</div>
+            <h2 class="font-display text-2xl font-black text-purple-300">CODEBREAKER COMPLETE!</h2>
+            <p class="text-slate-300">Score: <strong class="text-white font-display text-xl">${this.score}</strong></p>
+            <div class="flex justify-center gap-3">
+              <button onclick="PhonicsMode.startSession()" class="aaa-btn btn-cyan px-5 py-2.5 rounded-xl font-bold text-sm">🔄 Play Again</button>
+              <button onclick="PhonicsMode.renderMenu()" class="aaa-btn btn-slate px-5 py-2.5 rounded-xl font-bold text-sm">Menu</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /*************************************************************************
+     * 11. MODE 5: VEHICLE MISSION SHOWROOM
+     *************************************************************************/
+    const VehicleMode = {
+      pool: [],
+      qIndex: 0,
+      score: 0,
+      step: 'pick', // 'pick' | 'grammar'
+      campaignCallback: null,
+
+      open(opts = {}) {
+        App.clearTimer();
+        App.state.currentView = 'vehicle';
+        App.updateHUD();
+        this.campaignCallback = opts.campaignCallback || null;
+        this.pool = shuffle([...VEHICLES_DB]).slice(0, opts.totalQ || 5);
+        this.qIndex = 0;
+        this.score = 0;
+        this.step = 'pick';
+        this.render();
+      },
+
+      render() {
+        if (this.qIndex >= this.pool.length) {
+          SFX.victory();
+          FX.burst();
+          if (this.campaignCallback) { this.campaignCallback(3, this.score); return; }
+          document.getElementById('app-stage').innerHTML = `
+            <div class="animate-pop max-w-lg mx-auto glass-panel rounded-2xl p-8 text-center space-y-4">
+              <div class="text-5xl">🏎️</div>
+              <h2 class="font-display text-2xl font-black text-rose-300">SHOWROOM MISSIONS COMPLETE!</h2>
+              <p class="text-slate-300">Earned <strong class="text-amber-300">${this.score}</strong> pts & Expedition Coins!</p>
+              <button onclick="VehicleMode.open()" class="aaa-btn btn-gold px-6 py-2.5 rounded-xl font-bold text-sm">🔄 New Missions</button>
+            </div>
+          `;
+          return;
+        }
+
+        const target = this.pool[this.qIndex];
+        const stage = document.getElementById('app-stage');
+
+        if (this.step === 'pick') {
+          const distractors = shuffle(VEHICLES_DB.filter(v => v.id !== target.id)).slice(0, 3);
+          const choices = shuffle([target, ...distractors]);
+          stage.innerHTML = `
+            <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+              <div class="flex justify-between text-xs sm:text-sm font-bold">
+                <span class="text-rose-300">🏎️ VEHICLE SHOWROOM — Mission ${this.qIndex + 1} / ${this.pool.length}</span>
+                <span>Score: ${this.score}</span>
+              </div>
+              <div class="glass-panel rounded-2xl p-6 space-y-5">
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-rose-400/30">
+                  <div class="text-xs font-bold text-rose-300 uppercase">Expedition Scenario:</div>
+                  <p class="font-heading text-lg sm:text-xl font-bold text-white mt-1">"${target.mission}"</p>
+                  <p class="text-xs text-cyan-300 mt-1">Question: "What kind of vehicle would you like to buy?"</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${choices.map(v => `
+                    <button onclick="VehicleMode.pickVehicle('${v.id}')" class="aaa-btn btn-slate p-4 rounded-xl flex items-center gap-3 hover:border-amber-400">
+                      <span class="text-3xl">${v.icon}</span>
+                      <span class="font-bold text-base capitalize text-white">${v.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Grammar step
+          const correctSentence = `I would like to buy a ${target.name} because ${target.reason}.`;
+          const wrong1 = `I would like buying a ${target.name} so ${target.reason}.`;
+          const wrong2 = `I wants to buy a ${target.name} because ${target.reason}.`;
+          const opts = shuffle([
+            { text: correctSentence, ok: true },
+            { text: wrong1, ok: false },
+            { text: wrong2, ok: false }
+          ]);
+          stage.innerHTML = `
+            <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+              <div class="glass-panel rounded-2xl p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-4xl">${target.icon}</span>
+                  <div>
+                    <h3 class="font-display text-lg font-bold text-amber-300">COMPLETE THE GRAMMAR RESPONSE</h3>
+                    <p class="text-xs text-slate-300">Choose the grammatically perfect Upper Intermediate sentence:</p>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  ${opts.map(o => `
+                    <button onclick="VehicleMode.pickGrammar(${o.ok}, '${correctSentence.replace(/'/g, "\\'")}')"
+                      class="aaa-btn btn-slate w-full p-4 rounded-xl text-left text-sm sm:text-base font-medium hover:border-emerald-400">
+                      "${o.text}"
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      pickVehicle(id) {
+        if (id === this.pool[this.qIndex].id) {
+          SFX.correct(1);
+          this.step = 'grammar';
+          this.render();
+        } else {
+          SFX.wrong();
+          showToast('Not the ideal vehicle for this terrain! Try again.', 'error');
+        }
+      },
+
+      pickGrammar(isOk, fullSentence) {
+        if (isOk) {
+          this.score += 170;
+          App.addPoints(170, 20);
+          SFX.correct(2);
+          FX.burst();
+          speakText(fullSentence);
+          showToast('Vehicle Purchased! +170 pts & +20 Coins', 'success');
+          App.switchTurnIfTeam();
+          this.qIndex++;
+          this.step = 'pick';
+          setTimeout(() => this.render(), 1200);
+        } else {
+          SFX.wrong();
+          showToast('Watch out for "would like to buy" + "because"!', 'error');
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 12. MODE 6: 10-STAGE GRAND EXPEDITION CAMPAIGN + FINAL BOSS GAUNTLET
+     *************************************************************************/
+    const CAMPAIGN_STAGES = [
+      { id: 1, title: 'Core 8 Flags Blitz', icon: '🚩', desc: 'Master Mexico, France, Thailand, Brazil, Norway, Spain, Canada & USA.', run: (cb) => FlagsMode.open('start', { region: 'core', subMode: 'blitz', totalQ: 6, campaignCallback: cb }) },
+      { id: 2, title: 'Niagara Falls Architect', icon: '🌊', desc: 'Build "I would like to go to..." travel sentences.', run: (cb) => SentenceMode.open('start', { subMode: 'builder', totalQ: 4, campaignCallback: cb }) },
+      { id: 3, title: 'Worksheet 2 Matrix', icon: '🔦', desc: 'Clear the exact 9x9 December Week 3-A word search.', run: (cb) => WordSearchMode.open('start', { level: 1, campaignCallback: cb }) },
+      { id: 4, title: 'Spelling Vault: Core', icon: '⌨️', desc: 'Spell the core world countries from their flags.', run: (cb) => FlagsMode.open('start', { region: 'core', subMode: 'spelling', totalQ: 5, campaignCallback: cb }) },
+      { id: 5, title: 'Homophone Trap Lab', icon: '⚡', desc: 'Survive hare/hair, bear/bare, deer/dear & more!', run: (cb) => PhonicsMode.open('start', { subMode: 'homophone', campaignCallback: cb }) },
+      { id: 6, title: 'Grammar Proofreader', icon: '🔎', desc: 'Repair broken Upper Intermediate sentences.', run: (cb) => SentenceMode.open('start', { subMode: 'proofread', totalQ: 5, campaignCallback: cb }) },
+      { id: 7, title: 'Fog Reveal World Flags', icon: '🕵️', desc: 'Identify world flags behind a 3x3 shutter grid.', run: (cb) => FlagsMode.open('start', { region: 'all', subMode: 'fog', totalQ: 6, campaignCallback: cb }) },
+      { id: 8, title: 'Lookalike Flag Duel', icon: '⚔️', desc: 'Beat notoriously similar world flags head-to-head.', run: (cb) => FlagsMode.open('start', { region: 'lookalike', subMode: 'lookalike', totalQ: 7, campaignCallback: cb }) },
+      { id: 9, title: 'Vehicle Expeditions', icon: '🏎️', desc: 'Choose vehicles & master "I would like to buy..."', run: (cb) => VehicleMode.open({ totalQ: 4, campaignCallback: cb }) },
+      { id: 10, title: 'FINAL BOSS: WORLD GAUNTLET', icon: '👑', desc: '12-question mixed endurance run with 3 hearts & Boss HP!', run: (cb) => BossGauntlet.start(cb) }
+    ];
+
+    const CampaignMode = {
+      open() {
+        App.clearTimer();
+        App.state.currentView = 'campaign';
+        App.updateHUD();
+        const stage = document.getElementById('app-stage');
+        stage.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-2xl font-black text-amber-300">🗺️ 10-STAGE GRAND EXPEDITION CAMPAIGN</h2>
+                <p class="text-sm text-slate-300">Conquer all 10 stages to become a World Legend!</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              ${CAMPAIGN_STAGES.map(s => {
+                const stars = App.state.campaignStars[s.id] || 0;
+                const isBoss = s.id === 10;
+                return `
+                  <div onclick="CampaignMode.launch(${s.id})" class="aaa-btn glass-panel rounded-2xl p-4 flex flex-col justify-between gap-2 cursor-pointer ${isBoss ? 'border-rose-500/60 bg-gradient-to-br from-rose-950/60 to-amber-950/40' : stars > 0 ? 'border-emerald-400/50' : ''}">
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-display font-bold px-2 py-0.5 rounded bg-slate-900 text-cyan-300">STAGE ${s.id}</span>
+                        <span class="text-sm">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+                      </div>
+                      <div class="text-3xl mt-2">${s.icon}</div>
+                      <h3 class="font-display font-bold text-sm text-white mt-1">${s.title}</h3>
+                      <p class="text-xs text-slate-300 mt-1">${s.desc}</p>
+                    </div>
+                    <div class="text-xs font-bold ${isBoss ? 'text-rose-300' : 'text-amber-300'} pt-1">Launch →</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      launch(stageId) {
+        const s = CAMPAIGN_STAGES.find(x => x.id === stageId);
+        if (!s) return;
+        s.run((stars, pts) => {
+          const prev = App.state.campaignStars[stageId] || 0;
+          if (stars > prev) App.state.campaignStars[stageId] = stars;
+          App.save();
+          showToast(`Stage ${stageId} Cleared! ${'⭐'.repeat(stars)} (+${pts} pts)`, 'success');
+          CampaignMode.open();
+        });
+      }
+    };
+
+    /* --- STAGE 10: FINAL BOSS GAUNTLET --- */
+    const BossGauntlet = {
+      qIndex: 0,
+      hearts: 3,
+      bossHP: 12,
+      score: 0,
+      questions: [],
+      timerVal: 18,
+      cb: null,
+
+      start(cb) {
+        App.clearTimer();
+        App.state.currentView = 'boss';
+        App.updateHUD();
+        this.cb = cb;
+        this.qIndex = 0;
+        this.hearts = 3;
+        this.bossHP = 12;
+        this.score = 0;
+        this.questions = this.buildQuestions();
+        this.renderQ();
+      },
+
+      buildQuestions() {
+        const qs = [];
+        // 4 Flag questions
+        shuffle([...WORLD_COUNTRIES]).slice(0, 4).forEach(c => {
+          const opts = shuffle([c.name, ...shuffle(WORLD_COUNTRIES.filter(x => x.code !== c.code)).slice(0, 3).map(x => x.name)]);
+          qs.push({ type: 'flag', code: c.code, prompt: 'Identify this world flag!', answer: c.name, options: opts });
+        });
+        // 4 Homophone questions
+        shuffle([...HOMOPHONE_TRAPS]).slice(0, 4).forEach(h => {
+          qs.push({ type: 'homophone', prompt: h.sentence, answer: h.answer, options: shuffle([...h.options]) });
+        });
+        // 4 Grammar / Landmark / Vehicle questions
+        shuffle([...LANDMARKS_DB]).slice(0, 4).forEach(l => {
+          const opts = shuffle([l.country, ...shuffle(LANDMARKS_DB.filter(x => x.country !== l.country)).slice(0, 3).map(x => x.country)]);
+          qs.push({ type: 'landmark', prompt: `"I would like to go to ___ because I want to see ${l.landmark}."`, answer: l.country, options: opts });
+        });
+        return shuffle(qs);
+      },
+
+      renderQ() {
+        App.clearTimer();
+        if (this.hearts <= 0) {
+          SFX.wrong();
+          document.getElementById('app-stage').innerHTML = `
+            <div class="animate-pop max-w-lg mx-auto glass-panel rounded-2xl p-8 text-center space-y-4 border-rose-500/50">
+              <div class="text-5xl">💀</div>
+              <h2 class="font-display text-2xl font-black text-rose-400">BOSS DEFEATED YOU!</h2>
+              <p class="text-slate-300">Don't give up — regroup and challenge the Gauntlet again!</p>
+              <div class="flex justify-center gap-3">
+                <button onclick="BossGauntlet.start(BossGauntlet.cb)" class="aaa-btn btn-coral px-5 py-2.5 rounded-xl font-bold text-sm">🔄 Retry Boss</button>
+                <button onclick="CampaignMode.open()" class="aaa-btn btn-slate px-5 py-2.5 rounded-xl font-bold text-sm">Campaign Map</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        if (this.qIndex >= this.questions.length) {
+          SFX.victory();
+          FX.burst(window.innerWidth / 2, window.innerHeight / 3, 60);
+          const stars = this.hearts === 3 ? 3 : this.hearts === 2 ? 2 : 1;
+          if (this.cb) this.cb(stars, this.score);
+          return;
+        }
+
+        const q = this.questions[this.qIndex];
+        this.timerVal = 18;
+        const hpPct = Math.round((this.bossHP / 12) * 100);
+        document.getElementById('app-stage').innerHTML = `
+          <div class="animate-pop max-w-3xl mx-auto w-full space-y-4">
+            <div class="glass-panel rounded-2xl p-4 border-rose-500/40 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                <span class="text-rose-400 font-display">👑 FINAL BOSS: ATLAS TITAN</span>
+                <div class="flex items-center gap-3">
+                  <span>${'❤️'.repeat(this.hearts)}${'🖤'.repeat(3 - this.hearts)}</span>
+                  <span id="boss-timer" class="px-2.5 py-0.5 rounded bg-slate-900 text-amber-300 font-display">⏱ 18s</span>
+                </div>
+              </div>
+              <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-rose-500/30">
+                <div class="h-full bg-gradient-to-r from-rose-600 to-amber-400 transition-all duration-300" style="width: ${hpPct}%"></div>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 flex flex-col items-center gap-5 text-center">
+              ${q.type === 'flag' ? renderFlagHTML(q.code, 'w-56 h-36') : ''}
+              <p class="font-heading text-lg sm:text-xl font-bold text-white">${q.prompt}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                ${q.options.map(opt => `
+                  <button onclick="BossGauntlet.answer('${opt.replace(/'/g, "\\'")}')" class="aaa-btn btn-slate p-3.5 rounded-xl font-bold text-sm sm:text-base hover:border-amber-400">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        App.activeTimer = setInterval(() => {
+          this.timerVal--;
+          const el = document.getElementById('boss-timer');
+          if (el) el.textContent = `⏱ ${this.timerVal}s`;
+          if (this.timerVal <= 0) {
+            App.clearTimer();
+            this.answer('__TIMEOUT__');
+          }
+        }, 1000);
+      },
+
+      answer(val) {
+        App.clearTimer();
+        const q = this.questions[this.qIndex];
+        if (val === q.answer) {
+          this.bossHP--;
+          this.score += 200;
+          App.addPoints(200, 20);
+          SFX.correct(3);
+          FX.burst();
+          showToast('Direct Hit on Boss! (-1 Boss HP)', 'success');
+        } else {
+          this.hearts--;
+          SFX.wrong();
+          showToast(`Boss Counterattack! Correct: ${q.answer}`, 'error');
+        }
+        this.qIndex++;
+        setTimeout(() => this.renderQ(), 850);
+      }
+    };
+
+    /*************************************************************************
+     * UTILITIES & BOOTSTRAP
+     *************************************************************************/
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    window.onload = () => App.init();
+  </script>
+</body>
+</html>
